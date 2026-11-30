@@ -1,0 +1,20 @@
+{
+  "registry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+  "accredit": {
+    "registrar": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "nonce": "7",
+    "text": "testamur-v1|accredit|9800|0x5fbdb2315678afecb367f032d93f642f64180aa3|0x70997970c51812dc3a010c7d01b50e0d17dc79c8|7"
+  },
+  "issue": {
+    "docHash": "0x9C22FF5F21F0B81B113E63F7DB6DA94FEDEF11B2119B4088B89664FB9A3CB658",
+    "recipient": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+    "envelopeHash": "0x1d4b1e8a8a6a5bd0ac3de2ac4fbeb8dc6a7d7f0b0f4e6e0d6b5f3f2b1a0c9d8e",
+    "nonce": "1733000000123",
+    "text": "testamur-v1|issue|9800|0x5fbdb2315678afecb367f032d93f642f64180aa3|0x9c22ff5f21f0b81b113e63f7db6da94fedef11b2119b4088b89664fb9a3cb658|0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc|0x1d4b1e8a8a6a5bd0ac3de2ac4fbeb8dc6a7d7f0b0f4e6e0d6b5f3f2b1a0c9d8e|1733000000123"
+  },
+  "revoke": {
+    "docHash": "0x9c22ff5f21f0b81b113e63f7db6da94fedef11b2119b4088b89664fb9a3cb658",
+    "nonce": "0",
+    "text": "testamur-v1|revoke|9800|0x5fbdb2315678afecb367f032d93f642f64180aa3|0x9c22ff5f21f0b81b113e63f7db6da94fedef11b2119b4088b89664fb9a3cb658|0"
+  }
+}
