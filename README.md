@@ -37,6 +37,28 @@
 | `apps/web` | React app from the `create-qorechain-dapp` viem-wagmi template: registrar console, recipient inbox, public checker, accreditation and card pages. |
 | Storage | A public store for sealed files only; the sealed file's hash is on chain. |
 
+### How it's made
+
+The two template folders are the unchanged output of QoreChain's `create-qorechain-dapp` (0.14.0), run from `apps/`, with our code added inside them:
+
+```sh
+npx create-qorechain-dapp@0.14.0 contracts --template hardhat --network testnet --package-manager pnpm --yes --no-install
+npx create-qorechain-dapp@0.14.0 web --template viem-wagmi --network testnet --package-manager pnpm --yes --no-install
+```
+
+`--no-install` lets the pnpm workspace at the repository root install all three packages (`apps/contracts`, `apps/keys`, `apps/web`) with one lockfile. In `apps/web`, the template's demo screen (`src/App.tsx`) is replaced by the app's routes in `src/app/App.tsx`; QoreX still connects through the template's RainbowKit setup in `src/wagmi.ts`.
+
+## Run locally
+
+Requires Node.js 22 and pnpm 11.
+
+```sh
+pnpm install
+pnpm test     # contract tests on Hardhat's simulated network, then the web unit tests
+pnpm build
+pnpm dev      # the web app on http://localhost:5173
+```
+
 ## Built with
 
 - QoreChain testnet, the QoreX wallet, the on-chain ML-KEM key registry, and the `pqcVerify` and `pqcKeyStatus` precompiles
