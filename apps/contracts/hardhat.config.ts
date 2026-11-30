@@ -13,6 +13,10 @@ try {
 export default defineConfig({
   plugins: [hardhatToolboxViemPlugin],
   solidity: {
+    npmFilesToBuild: [
+      "bowline/contracts/testing/MockPQCVerify.sol",
+      "bowline/contracts/testing/MockPQCKeyStatus.sol",
+    ],
     profiles: {
       default: { version: "0.8.28" },
       production: {
