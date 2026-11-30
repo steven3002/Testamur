@@ -1,0 +1,57 @@
+# Testamur
+
+**Official sealed transcripts, made digital: only the receiving institution can open them, and anyone can check they're genuine.**
+
+> **Status:** in development for the QoreChain *Build Before Q-Day* fest, on QoreChain testnet (`qorechain-diana`, EVM chain id 9800). This README describes the design. Setup steps, contract addresses and the live link are added as each part lands.
+
+## Why
+
+- **Fake degrees are common.** Nigeria's Federal Government said more than 22,700 Nigerians hold fake degree certificates from institutions in Benin Republic and Togo ([MySchoolGist](https://myschoolgist.com/news/fake-degrees-from-togo-and-benin/)), and it is considering assessment tests for holders of foreign degrees ([Nairametrics](https://nairametrics.com/2026/11/10/fg-moves-to-tackle-fake-foreign-degrees-considers-assessment-tests-for-holders/)).
+- **The trusted process is slow.** An institution proves a transcript is genuine by sending it directly to the receiver.
+- **Quantum makes it worse.** Transcripts stay sensitive for life, so copies harvested today could be read after Q-Day, and registrar signatures on PDFs could be forged.
+
+## What it does
+
+- **Accredit registrars.** An accrediting body approves registrars by signing with its pinned post-quantum key.
+- **Publish a recipient card.** A receiving institution registers its ML-KEM-1024 encryption key on chain and publishes a recipient card bound to its account.
+- **Issue a transcript.** The registrar seals the PDF to the institution's registered key in the browser, stores only the sealed file, and records the document's hash on chain with an ML-DSA-87 signature.
+- **Open and verify.** The institution opens the transcript in its browser with its key file, and sees whether it is genuine, who issued it and when.
+- **Check a copy.** Anyone can drop a PDF on the public checker: genuine, revoked or unknown. The file is hashed in the browser; nothing is uploaded.
+- **Revoke.** The issuing registrar can revoke a transcript with a signature.
+
+## How it works
+
+### Post-quantum design
+
+- **Encryption:** hybrid ML-KEM-1024 + X25519 with QoreSeal, sealed to the institution's on-chain key after its recipient card is checked against the chain. Only the holder of the key file can open it, now or after Q-Day.
+- **Signatures:** accreditations, issues and revocations are ML-DSA-87 signatures from QoreX, checked on chain with QoreChain's `pqcVerify` precompile against keys `pqcKeyStatus` reports. Keys without proof of possession are refused.
+- **What leaves the browser:** only ciphertext. Storage never sees a transcript in the clear.
+- **Key files:** a key file holds only one encryption seed and stays on the institution's device. The web app never asks for a mnemonic.
+
+### Architecture
+
+| Part | What it is |
+|---|---|
+| `apps/contracts` | Hardhat 3 project from the `create-qorechain-dapp` hardhat template: `TranscriptRegistry` (accreditation, recipient cards, issuance records, revocation). |
+| `apps/keys` | Command line each institution runs on its own machine: registers its post-quantum keys, signs its recipient card, and writes its key file. |
+| `apps/web` | React app from the `create-qorechain-dapp` viem-wagmi template: registrar console, recipient inbox, public checker, accreditation and card pages. |
+| Storage | A public store for sealed files only; the sealed file's hash is on chain. |
+
+## Built with
+
+- QoreChain testnet, the QoreX wallet, the on-chain ML-KEM key registry, and the `pqcVerify` and `pqcKeyStatus` precompiles
+- QoreSeal (`@qorechain/qoreseal`) for sealing and opening, and the pattern from QoreChain's official Build Before Q-Day [workshop 3](https://github.com/qorechain/build-before-qday/tree/main/workshop-3/01-qoreseal) (Apache-2.0)
+- `create-qorechain-dapp` (hardhat and viem-wagmi templates)
+- Solidity, Hardhat 3, viem, wagmi, RainbowKit, React, TypeScript and pnpm
+- Bowline, our open-source helper library for QoreChain post-quantum approvals and sealing (repository link to follow)
+
+## Roadmap
+
+- [ ] Contract, tests and testnet deployment
+- [ ] Key tool and recipient cards
+- [ ] Registrar console, inbox, public checker and revocation
+- [ ] Public deployment and demo video
+
+## License
+
+MIT. The licence file is added with the first code.
