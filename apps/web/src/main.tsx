@@ -6,7 +6,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { WagmiProvider } from "wagmi";
 
-import { App } from "./App.js";
+import { App } from "./app/App.js";
 import { config } from "./wagmi.js";
 
 const queryClient = new QueryClient();

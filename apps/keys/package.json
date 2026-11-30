@@ -1,0 +1,20 @@
+{
+  "name": "keys",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Command-line key tool a receiving institution runs on its own machine: registers its ML-KEM-1024 key, signs its recipient card and writes its key file.",
+  "scripts": {
+    "start": "tsx src/cli.ts",
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "bowline": "link:../../../../pq-kit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.5",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.3"
+  }
+}
