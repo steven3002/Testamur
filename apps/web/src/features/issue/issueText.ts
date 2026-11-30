@@ -1,0 +1,36 @@
+import { approvalText } from "bowline";
+import { keccak256, type Address, type Hex } from "viem";
+
+export const APP_VERSION = "testamur-v1";
+
+/** The largest transcript PDF the registrar console accepts. */
+export const MAX_PDF_BYTES = 5 * 1024 * 1024;
+
+/** `docHash` and `envelopeHash`: keccak256 of the file's bytes. */
+export function fileHash(bytes: Uint8Array): Hex {
+  return keccak256(bytes);
+}
+
+/** A fresh random 64-bit nonce for one signed text. */
+export function newNonce(): bigint {
+  const words = crypto.getRandomValues(new Uint32Array(2));
+  return (BigInt(words[0]) << 32n) | BigInt(words[1]);
+}
+
+export function issueText(registry: Address, docHash: Hex, recipient: Address, envelopeHash: Hex, nonce: bigint): string {
+  return approvalText(APP_VERSION, "issue", [
+    { kind: "address", value: registry },
+    { kind: "bytes32", value: docHash },
+    { kind: "address", value: recipient },
+    { kind: "bytes32", value: envelopeHash },
+    { kind: "uint256", value: nonce },
+  ]);
+}
+
+export function revokeText(registry: Address, docHash: Hex, nonce: bigint): string {
+  return approvalText(APP_VERSION, "revoke", [
+    { kind: "address", value: registry },
+    { kind: "bytes32", value: docHash },
+    { kind: "uint256", value: nonce },
+  ]);
+}
