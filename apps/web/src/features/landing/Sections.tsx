@@ -5,10 +5,9 @@ import { Link } from "react-router-dom";
 import { REGISTRY_ADDRESS } from "../../chain/generated/contracts.js";
 import { CopyButton } from "../../ui/CopyButton.js";
 import { EnvelopeCard } from "../../ui/EnvelopeCard.js";
+import { EXPLORER, REPOSITORY } from "../../ui/links.js";
 import { TrustDiagram } from "../../ui/TrustDiagram.js";
 
-export const REPOSITORY = "https://github.com/steven3002/Testamur";
-export const EXPLORER = "https://explore.qore.network";
 const SOURCE_FAKE_DEGREES = "https://myschoolgist.com/news/fake-degrees-from-togo-and-benin/";
 const SOURCE_ASSESSMENT_TESTS = "https://nairametrics.com/2026/11/10/fg-moves-to-tackle-fake-foreign-degrees-considers-assessment-tests-for-holders/";
 

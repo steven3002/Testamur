@@ -1,4 +1,4 @@
-import { Ban, CircleCheck, CircleHelp, FileX, Loader, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Ban, CircleCheck, CircleHelp, FileX, Loader, Lock, ServerOff, TriangleAlert, type LucideIcon } from "lucide-react";
 
 import type { Tone, VerdictKind } from "../features/checker/checkModel.js";
 
@@ -20,4 +20,6 @@ export const VERDICT_ICONS: Record<VerdictKind, LucideIcon> = {
   "couldnt-check": CircleHelp,
   "not-a-pdf": FileX,
   checking: Loader,
+  "couldnt-fetch": ServerOff,
+  "cant-open": Lock,
 };

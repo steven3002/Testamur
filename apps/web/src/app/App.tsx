@@ -21,11 +21,11 @@ export function App() {
       <Layout>
         <Routes>
           <Route path="/" element={<LandingPage />} />
-          <Route path="/issue" element={<Narrow><RegistrarConsole /></Narrow>} />
-          <Route path="/inbox" element={<Narrow><InboxPage /></Narrow>} />
-          <Route path="/card" element={<Narrow><PublishCard /></Narrow>} />
-          <Route path="/accredit" element={<Narrow><AccreditPage /></Narrow>} />
-          <Route path="/revoke" element={<Narrow><RevokePage /></Narrow>} />
+          <Route path="/issue" element={<RegistrarConsole />} />
+          <Route path="/inbox" element={<InboxPage />} />
+          <Route path="/card" element={<PublishCard />} />
+          <Route path="/accredit" element={<AccreditPage />} />
+          <Route path="/revoke" element={<RevokePage />} />
           <Route path="*" element={<Narrow><Notice tone="warn">This page doesn't exist.</Notice></Narrow>} />
         </Routes>
       </Layout>

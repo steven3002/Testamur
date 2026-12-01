@@ -3,9 +3,7 @@ import type { usePublicClient } from "wagmi";
 
 import { latestFreshBlock } from "../../chain/freshness.js";
 import { REGISTRY_ABI, REGISTRY_ADDRESS } from "../../chain/generated/contracts.js";
-import { AddressFull } from "../../ui/AddressFull.js";
-import { Notice } from "../../ui/Notice.js";
-import { REFUSALS, formatDate, revokedMessage, withdrawnMessage } from "../../ui/refusals.js";
+import { REFUSALS } from "../../ui/refusals.js";
 import { MAX_PDF_BYTES, fileHash } from "../issue/issueText.js";
 
 export interface DroppedPdf {
@@ -58,36 +56,4 @@ export async function readStatus(client: Pick<NonNullable<ReturnType<typeof useP
     accreditationWithdrawnAt: withdrawnAt > 0n ? new Date(Number(withdrawnAt) * 1000) : undefined,
     checkedBlock,
   };
-}
-
-export function StatusNotice({ status }: { status: TranscriptStatus }) {
-  const checked = status.checkedBlock !== undefined && <small className="hint"> Checked at block {status.checkedBlock.toString()}.</small>;
-  if (status.state === "unknown") {
-    return (
-      <Notice tone="warn">
-        Unknown: no transcript with this fingerprint was issued through Testamur. The file may have been changed.{checked}
-      </Notice>
-    );
-  }
-  if (status.state === "revoked") {
-    return (
-      <Notice tone="bad">
-        {revokedMessage(status.revokedAt!)}
-        {checked}
-      </Notice>
-    );
-  }
-  if (!status.issuerAccredited && status.accreditationWithdrawnAt) {
-    return (
-      <Notice tone="warn">
-        {withdrawnMessage(status.issuedAt!, status.accreditationWithdrawnAt)} Issued by <AddressFull address={status.issuer!} />.{checked}
-      </Notice>
-    );
-  }
-  return (
-    <Notice tone="ok">
-      Genuine: issued by <AddressFull address={status.issuer!} />, {status.issuerAccredited ? "accredited" : "not accredited"}, on{" "}
-      {formatDate(status.issuedAt!)}.{checked}
-    </Notice>
-  );
 }

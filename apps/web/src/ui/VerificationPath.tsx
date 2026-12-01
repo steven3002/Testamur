@@ -55,6 +55,8 @@ const SEAL_MARK: Record<Verdict["kind"], SealMark> = {
   "couldnt-check": "question",
   "not-a-pdf": "cross",
   checking: "none",
+  "couldnt-fetch": "question",
+  "cant-open": "cross",
 };
 
 /**
@@ -78,7 +80,7 @@ export function StepList({ steps, label, muted = false }: { steps: CheckStep[]; 
                 <p className={`font-semibold ${muted ? "text-muted" : "text-ink"}`}>{step.title}</p>
                 <p className={`text-sm font-bold ${STATE_TEXT[step.state]}`}>
                   <span className="sr-only">Status: </span>
-                  {STATE_WORD[step.state]}
+                  {step.stateWord ?? STATE_WORD[step.state]}
                 </p>
               </div>
               {step.detail && <p className="mt-0.5 break-words text-sm text-muted">{step.detail}</p>}
