@@ -15,6 +15,8 @@ Testamur was built with an AI coding assistant working under the author's direct
 - **Testnet runs:** ran the deployment and the end-to-end runs on testnet with throwaway script accounts, and recorded the transaction hashes, gas, sizes and times.
 - **Docs:** drafted this file, the README and the pull-request descriptions.
 
+- **Interface:** the owner recreated a reference design from Dribbble images with an AI tool, as a mood board. A later AI coding session built the interface from the project's own UI research in that style: the type pairing, palette, rounded cards and pill navigation come from the mood board, while the content, structure, flows and wording come from the research. The mood board's photos, copy and layout were not used, and the mood board itself is not in this repository.
+
 ## What people did
 
 - Chose the problem, the product and its scope, and approved the architecture, the contract design and the post-quantum design before any code was written.
