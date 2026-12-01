@@ -25,8 +25,9 @@ describe("TranscriptRegistry fails closed when the PQC precompiles are inactive"
     const registry = await viem.deployContract("TranscriptRegistry", [body.account.address]);
     await provider.request({ method: "hardhat_setCode", params: [PQC_VERIFY_ADDRESS, "0x"] });
 
+    const deadline = (await (await viem.getPublicClient()).getBlock()).timestamp + 1800n;
     await viem.assertions.revertWithCustomErrorWithArgs(
-      registry.write.accredit([registrar.account.address, 1n, DUMMY_SIGNATURE], { account: body.account }),
+      registry.write.accredit([registrar.account.address, 1n, deadline, DUMMY_SIGNATURE], { account: body.account }),
       registry,
       "PrecompileInactive",
       [PQC_VERIFY_ADDRESS],

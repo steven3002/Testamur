@@ -22,7 +22,7 @@ async function authorise(auth: UploadAuthorisation): Promise<void> {
     address: REGISTRY_ADDRESS,
     abi: REGISTRY_ABI,
     functionName: "issue",
-    args: [auth.docHash, auth.recipient, "", auth.envelopeHash, auth.nonce, auth.signature],
+    args: [auth.docHash, auth.recipient, "", auth.envelopeHash, auth.nonce, auth.deadline, auth.signature],
     account: auth.registrar,
   });
 }

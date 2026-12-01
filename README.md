@@ -12,7 +12,7 @@
 
 ## What it does
 
-- **Accredit registrars.** An accrediting body approves registrars by signing with its pinned post-quantum key.
+- **Accredit registrars.** An accrediting body approves registrars by signing with its pinned post-quantum key, and can withdraw an accreditation the same way.
 - **Publish a recipient card.** A receiving institution registers its ML-KEM-1024 encryption key on chain with the key tool, then publishes a recipient card bound to its account.
 - **Issue a transcript.** The registrar seals the PDF to the institution's registered key in the browser, stores only the sealed file, and records the document's hash on chain with an ML-DSA-87 signature.
 - **Open and verify.** The institution opens the transcript in its browser with its key file. It sees whether the transcript is genuine, who issued it and when, and can then download the PDF.
@@ -23,22 +23,25 @@
 
 ### The flow
 
-1. **Accredit.** The accrediting body signs `testamur-v1|accredit|9800|<registry>|<registrar>|<nonce>` in QoreX. The registry checks the signature with QoreChain's `pqcVerify` precompile against the key it pinned when it was deployed.
+1. **Accredit and withdraw.** The accrediting body signs `testamur-v1|accredit|9800|<registry>|<signer>|<registrar>|<nonce>|<deadline>` in QoreX. The registry checks the signature with QoreChain's `pqcVerify` precompile against the key it pinned when it was deployed. A `withdraw` text ends an accreditation: that registrar can no longer issue, transcripts already issued stay on record and show the withdrawal, and the registrar can still revoke them.
 2. **Keys and card.** The receiving institution runs the key tool (below). It registers an ML-KEM-1024 key on chain, signs a recipient card with both of its signing keys, and writes a key file. The institution then publishes the card from the **Card** page. The registry stores the card's hash and emits the card.
 3. **Issue.** In the registrar console, the registrar:
    - enters the institution's address. The app finds its card and checks it against the hash the registry stores;
    - drops the PDF (up to 5 MB). The app refuses a PDF that was already issued;
    - seals the PDF in the browser to the institution's registered key, with QoreSeal in hybrid mode;
-   - signs `testamur-v1|issue|9800|<registry>|<docHash>|<recipient>|<envelopeHash>|<nonce>`.
+   - signs `testamur-v1|issue|9800|<registry>|<signer>|<docHash>|<recipient>|<envelopeHash>|<nonce>|<deadline>`.
 
    The upload route hands out a storage token only if the registry would accept that signed issue. The sealed file is uploaded, and `issue(...)` records the document's hash, the sealed file's hash and its URL.
-4. **Open.** In the inbox, the institution loads its key file. The app lists the `Issued` events for its address and downloads a sealed file. It checks the file against the recorded `envelopeHash`, opens it in the browser, checks the PDF against the recorded `docHash`, and reads its status.
+4. **Open.** In the inbox, the institution loads its key file. The app reads the registry's own list of transcripts issued to its address, a page at a time, and downloads a sealed file from the public store. It checks the file against the recorded `envelopeHash`, opens it in the browser, checks the PDF against the recorded `docHash`, and reads its status.
 5. **Check and revoke.** Anyone can hash a PDF and look up its status. Only the issuing registrar can revoke, with a signed revoke text.
+
+Every signed text names the app, the action, the chain, the registry's address, the signer, what is approved, a single-use nonce and a deadline. The deadline is 30 minutes after the newest block, and the registry refuses an expired approval or one valid for more than a day. So an approval can't be reused on another deployment, by another account, or later.
 
 ### Post-quantum design
 
 - **Encryption:** hybrid ML-KEM-1024 + X25519 with QoreSeal. Each transcript is sealed to the institution's ML-KEM-1024 key from QoreChain's key registry, after its recipient card is checked against the keys registered on chain. Only the holder of the key file can open it, now or after Q-Day. Envelopes are bound to the purpose `testamur/v1`, so they open only in Testamur.
-- **Signatures:** accreditations, issues and revocations are ML-DSA-87 signatures, checked on chain by the `pqcVerify` precompile against the key `pqcKeyStatus` reports. Keys without proof of possession are refused, and each signer's nonces are single-use.
+- **Signatures:** accreditations, withdrawals, issues and revocations are ML-DSA-87 signatures, checked on chain by the `pqcVerify` precompile against the key `pqcKeyStatus` reports. Keys without proof of possession are refused, and each signer's nonces are single-use.
+- **Answers it won't guess:** a status or inbox is shown only if the newest block is under ten minutes old, and every failure to reach QoreChain says the check couldn't be made. A transcript is downloaded only from the public Blob store over https, and the download stops at the size limit.
 - **What the store and a harvester see:** only ciphertext. The store holds sealed files; the chain holds hashes, addresses and URLs. Someone who copies every sealed file today learns nothing about the transcripts inside without an institution's key file.
 - **Key files:** a key file holds one encryption seed and stays on the institution's device. The web app never asks for a mnemonic.
 
@@ -110,17 +113,20 @@ On QoreChain testnet (`qorechain-diana`, EVM chain id 9800):
 
 | | 0x | qor1 |
 |---|---|---|
-| `TranscriptRegistry` | `0x434B77BcadbC025b229259F41d42a01958191178` | `qor1gd9h009dhsp9kg5jt86p6s4qr9vpjytcsj34hs` |
+| `TranscriptRegistry` | `0xE93521215aAcAB71edEf85B8232d7cC94a7F36d9` | `qor1ay6jzg264j4hrm00skuzxttue9987dkeje9ywd` |
 | Accrediting body (its ML-DSA-87 key is pinned at deployment) | `0x12dc9674212Db86EB4A3Ee9d6fF06d9Da914eF9b` | `qor1ztwfvapp9kuxad9ra6wklurdnk53fmumttrl5s` |
 | Demo registrar (accredited) | `0x228bFAE0323574366FAa65bbD4BC7f860B3488E8` | `qor1y29l4cpjx46rvma2vkaaf0rlsc9nfz8ga32el0` |
 | Demo receiving institution (card published) | `0xc6f31E6F3012bfEb958Bfd509d08376bF9DEa6Fc` | `qor1cme3umesz2l7h9vtl4gf6zphd0uaafhuvl952q` |
 
-- **Deployment:** block 11064955, transaction `0x4edf27344df09c0b57b9efc4721e48d5d3784477fbc4cd99d5a42fb3f999798d`.
-- **Accreditation:** transaction `0xeaadc06c5a87b8ba85fd0db5de694e5a59a25f348133b9fea3d22109ee60ec7a`.
-- **Demo issue:** transaction `0x6e1c9c5a6b37369590ec6562862498faa2255f4e1a725384c346dc5e31e45074`, a 5,240,832-byte synthetic transcript sealed into a 5,242,552-byte file.
-- **Demo revocation:** transaction `0x07dec99cdbaf1642e97bdfd2cb477e4d4e0a036217d2041422337b9d0aa88139`.
+- **Deployment:** block 11088395, transaction `0xd52daaafde21177c42d6dc33dfcbeacd05b5f1733e59d3f84a6b630e1c8e24fc`.
+- **Accreditation:** transaction `0xcfc54a1593b6aa43deb445f69d962a0a17c1986bdb0b1426c8dc5db37293f51c`.
+- **Demo issue:** transaction `0xe886c8a7e6546311eccd0c54fe768284b34a3a58815b1fb2a24da8a268749dae`, a 5,240,832-byte synthetic transcript sealed into a 5,242,552-byte file.
+- **Demo revocation:** transaction `0xee67fb0e4a93c5d7928037cdb4ca139135ee2d15f27603df07c01a1a5f34ee0d`.
+- **Demo withdrawal:** a second demo registrar issued a transcript and was then withdrawn: transaction `0x0e48b686a1933e646f11fc05ddfc6db5f7be19ad9256f7a6156d8b76297e4265`.
 
 The demo accounts are throwaway testnet accounts, and the demo transcripts are synthetic and marked as demo data.
+
+**Earlier deployment, superseded.** The first registry, at `0x434B77BcadbC025b229259F41d42a01958191178` (block 11064955), was replaced after a security review: it had no way to withdraw an accreditation, its approvals had no deadline or signer, and its inbox needed an event scan. Don't use it. Its record is kept in `apps/contracts/ignition/deployments/chain-9800-v1/`.
 
 ### Where the ABIs are
 
@@ -131,7 +137,7 @@ The demo accounts are throwaway testnet accounts, and the demo transcripts are s
 
 1. Put a funded testnet account in `apps/contracts/.env` (see `.env.example`).
 2. Write the accrediting body's address to a parameters file, for example `apps/contracts/ignition/my-body.json` containing `{"Transcripts":{"body":"0x…"}}`. The body's account must already have a registered ML-DSA-87 key with proof of possession, or the deployment is refused.
-3. In your own copy of the repository, remove `apps/contracts/ignition/deployments/chain-9800/`, so the export reads your deployment. Then, from `apps/contracts`:
+3. In your own copy of the repository, move `apps/contracts/ignition/deployments/chain-9800/` away, so the export reads your deployment (`pnpm export:abi` reads that folder). Then, from `apps/contracts`:
 
    ```sh
    pnpm window register   # once per account
@@ -144,28 +150,32 @@ The demo accounts are throwaway testnet accounts, and the demo transcripts are s
 
 `pnpm test` runs both suites.
 
-- **Contracts:** 14 tests of our own (plus the template's 2 `Counter` tests), run with `pnpm --filter contracts test`. Bowline's precompile mocks stand in on Hardhat's simulated network. They cover:
+- **Contracts:** 30 tests of our own (plus the template's 2 `Counter` tests), run with `pnpm --filter contracts test`. Bowline's precompile mocks stand in on Hardhat's simulated network. They cover:
   - the shared text vectors, built both in TypeScript and in Solidity;
   - the pinned key of the accrediting body, and a deployment refused without proof of possession;
-  - accreditation, and forged or re-keyed accreditations;
-  - cards;
+  - accreditation and withdrawal, forged or re-keyed approvals, and re-accreditation;
+  - deadlines: expired approvals, approvals valid for too long, and approvals that name another signer or another deployment;
+  - cards, size limits, the recorded card block, and the paged per-recipient list;
   - issuing by accredited registrars only, duplicates and changed envelopes;
-  - replayed nonces, revocation by the issuer only, and unknown documents;
+  - replayed nonces, revocation by the issuer only (even after a withdrawal), and unknown documents;
   - a fail-closed test: with no precompile, the registry reverts instead of accepting.
-- **Web:** 24 tests, run with `pnpm --filter web test`. They cover:
+- **Web:** 62 tests, run with `pnpm --filter web test`. They cover:
   - the signed texts against the same vectors;
-  - every refusal message, the upload approval and the store's size limit;
+  - every refusal message, and what is said when QoreChain can't be reached;
+  - the upload route (what it authorises, what it refuses, and that it fails closed), and the security headers;
+  - storage addresses, the bounded download, stale-chain refusal, the paged inbox and how a withdrawn registrar is shown;
   - opening real sealed files with throwaway keys: a round trip, a changed or substituted sealed file, a PDF that doesn't match, another institution's key file, an envelope from another app, and an old card after a key rotation.
 
 ## Known limits
 
 - **Testnet only.** Testamur runs on `qorechain-diana`, never mainnet.
 - **The key tool is required.** QoreX refuses dApp-started encryption-key messages, so encryption keys are registered with the key tool, not in the browser.
+- **The accrediting body's key is pinned.** If that key is lost or replaced, the registry can no longer accredit or withdraw anyone: deploy a new registry.
 - **5 MB per transcript.** A sealed file adds 1,720 bytes for one recipient.
 - **One recipient per transcript.** A second recipient, such as the student's own copy, isn't built.
 - **The upload needs a Vercel Blob store.** `api/upload.ts` needs a public store and its `BLOB_READ_WRITE_TOKEN`. The live web deployment isn't up yet.
 - **Wallet testing so far.** End-to-end runs so far used scripted testnet accounts that sign the same texts that QoreX signs in the app.
-- **Inbox speed.** The inbox reads events in 10,000-block steps from the deployment block, so it slows down as the chain grows.
+- **Registrars are trusted not to flood.** An accredited registrar can add transcripts to an institution's inbox and upload sealed files up to 5 MB each. The inbox is paged, and the accrediting body can withdraw a registrar; limits on the store are set in Vercel.
 
 ## Built with
 

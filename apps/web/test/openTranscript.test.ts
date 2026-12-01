@@ -142,6 +142,21 @@ describe("openTranscript", () => {
     }
   });
 
+  it("refuses an envelope whose contents are over 5 MB from its header, without decrypting it", async () => {
+    const plaintext = new Uint8Array(MAX_PDF_BYTES + 1000);
+    const oversized = await sealTo({
+      rest: "http://rest.test",
+      fetch: fakeRest,
+      chainId: CHAIN,
+      purpose: SEAL_PURPOSE,
+      recipients: [{ address: university.address, card: university.card }],
+      plaintext,
+      maxBytes: MAX_PDF_BYTES + 2000,
+    });
+    const recorded = { docHash: fileHash(plaintext), storageURI: record.storageURI, envelopeHash: fileHash(oversized) };
+    expect(await refusal(openTranscript(recorded, university.keyFile, serve(oversized)))).toMatch(/larger than the 5242880-byte limit/);
+  }, 30_000);
+
   it("allows envelopes up to a sealed 5 MB transcript", () => {
     expect(MAX_ENVELOPE_BYTES).toBe(5_244_600);
   });

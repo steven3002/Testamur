@@ -2,7 +2,7 @@ import { evmAddress, nativeAddress } from "bowline";
 import { findCard, isQoreSealError } from "bowline/seal";
 import { createPublicClient, http, type Address } from "viem";
 
-import { REGISTRY_ADDRESS, REGISTRY_DEPLOY_BLOCK } from "../../../web/src/chain/generated/contracts.js";
+import { REGISTRY_ABI, REGISTRY_ADDRESS } from "../../../web/src/chain/generated/contracts.js";
 import type { Network } from "../cli.js";
 
 interface KemResponse {
@@ -39,7 +39,13 @@ export async function status(account: string, network: Network): Promise<void> {
   }
   const publicClient = createPublicClient({ transport: http(network.evmRpc) });
   try {
-    const found = await findCard({ publicClient, contract: REGISTRY_ADDRESS, account: qor, fromBlock: REGISTRY_DEPLOY_BLOCK });
+    // The registry records the block of each account's newest card, so the card is read from that one block.
+    const block = await publicClient.readContract({ address: REGISTRY_ADDRESS, abi: REGISTRY_ABI, functionName: "cardBlock", args: [evm] });
+    if (block === 0n) {
+      console.log("Recipient card:  not published yet");
+      return;
+    }
+    const found = await findCard({ publicClient, contract: REGISTRY_ADDRESS, account: qor, fromBlock: block, toBlock: block });
     console.log(`Recipient card:  published in block ${found.blockNumber}, dated ${found.card.issuedAt}, hash ${found.hash}`);
     console.log("                 It matches the hash the registry stores; registrars check it against the keys above when they seal.");
   } catch (error) {

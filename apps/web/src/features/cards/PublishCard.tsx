@@ -1,14 +1,15 @@
 import { qorechainTestnet } from "@qorechain/evm";
 import { nativeAddress } from "bowline";
-import { cardBytes, cardFromBytes, findCard, isQoreSealError, type RecipientCard } from "bowline/seal";
+import { cardBytes, cardFromBytes, isQoreSealError, type RecipientCard } from "bowline/seal";
 import { useState, type ChangeEvent } from "react";
 import { bytesToHex, type Hex } from "viem";
 import { useAccount, usePublicClient, useWriteContract } from "wagmi";
 
-import { REGISTRY_ABI, REGISTRY_ADDRESS, REGISTRY_DEPLOY_BLOCK } from "../../chain/generated/contracts.js";
+import { REGISTRY_ABI, REGISTRY_ADDRESS } from "../../chain/generated/contracts.js";
 import { COSMOS_CHAIN_ID } from "../../chain/rest.js";
 import { Notice } from "../../ui/Notice.js";
 import { refusalFor } from "../../ui/refusals.js";
+import { readCard } from "./readCard.js";
 
 /** Retries a card read a few times: the RPC can answer from a block just behind the receipt it returned. */
 async function readBack<T>(read: () => Promise<T>): Promise<T> {
@@ -63,9 +64,7 @@ export function PublishCard() {
       if (receipt.status !== "success") throw new Error("The transaction was reverted, so the card wasn't published.");
       setStep("Reading the card back from the registry…");
       const registry = REGISTRY_ADDRESS;
-      const found = await readBack(() =>
-        findCard({ publicClient: client, contract: registry, account: address, fromBlock: REGISTRY_DEPLOY_BLOCK, toBlock: receipt.blockNumber }),
-      );
+      const found = await readBack(() => readCard(client, registry, address));
       setDone({ tx, block: found.blockNumber });
     } catch (e) {
       setError(refusalFor(e));

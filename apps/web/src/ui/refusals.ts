@@ -17,6 +17,11 @@ export const REFUSALS = {
 export const COULD_NOT_CHECK = "We couldn't reach QoreChain, so this couldn't be checked. Try again in a moment.";
 export const CARD_UNREAD = "This institution's card couldn't be read from QoreChain just now. Try again in a moment.";
 
+/** Shown when the registrar's accreditation was withdrawn after a transcript was issued. */
+export function withdrawnMessage(issuedAt: Date, withdrawnAt: Date): string {
+  return `Issued on ${formatDate(issuedAt)}, but the accrediting body withdrew this registrar's accreditation on ${formatDate(withdrawnAt)}. Check with the accrediting body before relying on it.`;
+}
+
 export function revokedMessage(revokedAt: Date): string {
   return `This transcript was revoked by its issuer on ${formatDate(revokedAt)}.`;
 }
@@ -33,6 +38,10 @@ const CONTRACT_ERRORS: Record<string, string> = {
   NotIssuer: "Only the registrar who issued this transcript can revoke it.",
   UnknownDoc: "No transcript with this fingerprint is on record.",
   AlreadyRevoked: "This transcript has already been revoked.",
+  Expired: "This approval has expired. Please sign again.",
+  DeadlineTooFar: "This approval's deadline is too far away. Please sign again.",
+  UriTooLong: "The storage address for this sealed file is too long.",
+  CardTooLarge: "This card is too large to publish.",
   NonceUsed: "This signature was already used. Please sign again.",
   BadSignature: "The post-quantum signature doesn't match this account's registered key or the text. Please sign again.",
   BadSignatureLength: "The post-quantum signature has the wrong length. Please sign again in QoreX.",

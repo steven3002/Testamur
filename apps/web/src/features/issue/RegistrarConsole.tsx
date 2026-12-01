@@ -1,14 +1,16 @@
 import { qorechainTestnet } from "@qorechain/evm";
 import { evmAddress, nativeAddress, signText } from "bowline";
-import { findCard, sealTo } from "bowline/seal";
+import { sealTo } from "bowline/seal";
 import { useState } from "react";
 import type { Address, Hex } from "viem";
 import { useAccount, usePublicClient, useWriteContract } from "wagmi";
 
-import { REGISTRY_ABI, REGISTRY_ADDRESS, REGISTRY_DEPLOY_BLOCK } from "../../chain/generated/contracts.js";
+import { signingDeadline } from "../../chain/freshness.js";
+import { REGISTRY_ABI, REGISTRY_ADDRESS } from "../../chain/generated/contracts.js";
 import { COSMOS_CHAIN_ID, REST } from "../../chain/rest.js";
 import { Notice } from "../../ui/Notice.js";
 import { REFUSALS, refusalFor } from "../../ui/refusals.js";
+import { readCard } from "../cards/readCard.js";
 import { PdfDrop, type DroppedPdf } from "../checker/CheckerPage.js";
 import { MAX_PDF_BYTES, SEAL_PURPOSE, fileHash, issueText, newNonce } from "./issueText.js";
 import { uploadEnvelope } from "./uploadEnvelope.js";
@@ -51,7 +53,7 @@ export function RegistrarConsole() {
       if (state !== 0) throw new Error(REFUSALS.alreadyIssued);
 
       setStep("Finding the institution's encryption card…");
-      const { card } = await findCard({ publicClient: client, contract: registry, account: recipient, fromBlock: REGISTRY_DEPLOY_BLOCK });
+      const { card } = await readCard(client, registry, recipient);
       setStep("Sealing the transcript in your browser…");
       const started = performance.now();
       const envelope = await sealTo({
@@ -65,16 +67,17 @@ export function RegistrarConsole() {
       const sealMs = Math.round(performance.now() - started);
       const envelopeHash = fileHash(envelope);
       const nonce = newNonce();
+      const deadline = await signingDeadline(client);
 
       setStep("Sign the issue in QoreX…");
-      const signed = await signText({ chainId: COSMOS_CHAIN_ID, signer: address, text: issueText(registry, pdf.docHash, recipient, envelopeHash, nonce) });
+      const signed = await signText({ chainId: COSMOS_CHAIN_ID, signer: address, text: issueText(registry, address, pdf.docHash, recipient, envelopeHash, nonce, deadline) });
       const signature = signed.pqSignatureHex;
       const call = (storageURI: string) =>
-        ({ address: registry, abi: REGISTRY_ABI, functionName: "issue", args: [pdf.docHash, recipient, storageURI, envelopeHash, nonce, signature] }) as const;
+        ({ address: registry, abi: REGISTRY_ABI, functionName: "issue", args: [pdf.docHash, recipient, storageURI, envelopeHash, nonce, deadline, signature] }) as const;
       await client.simulateContract({ ...call(""), account: address });
 
       setStep("Uploading the sealed file (ciphertext only)…");
-      const storageURI = await uploadEnvelope(envelope, { registrar: address, docHash: pdf.docHash, recipient, envelopeHash, nonce, signature });
+      const storageURI = await uploadEnvelope(envelope, { registrar: address, docHash: pdf.docHash, recipient, envelopeHash, nonce, deadline, signature });
       setStep("Approve the transaction in QoreX…");
       const tx = await writeContractAsync({ ...call(storageURI), chainId: qorechainTestnet.id });
       setStep("Waiting for the block…");

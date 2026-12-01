@@ -15,6 +15,7 @@ function reverted(errorName: string, args?: readonly unknown[]): Error {
 
 const ARGS: Record<string, readonly unknown[]> = {
   NonceUsed: [1n],
+  Expired: [1733003600n],
   BadSignatureLength: [1n],
   UnsupportedAlgorithm: [2],
   PrecompileInactive: ["0x0000000000000000000000000000000000000a02"],
@@ -87,6 +88,7 @@ describe("upload approval", () => {
     recipient: "0xc6f31E6F3012bfEb958Bfd509d08376bF9DEa6Fc",
     envelopeHash: `0x${"cd".repeat(32)}`,
     nonce: 18446744073709551615n,
+    deadline: 1733003600n,
     signature: "0x0102",
   } as const;
 
@@ -99,9 +101,12 @@ describe("upload approval", () => {
     const refused = /doesn't carry a valid issue approval/;
     expect(() => decodeAuthorisation(null)).toThrow(refused);
     expect(() => decodeAuthorisation("not json")).toThrow(refused);
-    expect(() => decodeAuthorisation(JSON.stringify({ ...auth, nonce: "1", docHash: "0x12" }))).toThrow(refused);
-    expect(() => decodeAuthorisation(JSON.stringify({ ...auth, nonce: "-1" }))).toThrow(refused);
-    expect(() => decodeAuthorisation(JSON.stringify({ ...auth, nonce: "1", registrar: "qor1…" }))).toThrow(refused);
+    const wire = { ...auth, nonce: "1", deadline: "1733003600" };
+    expect(() => decodeAuthorisation(JSON.stringify({ ...wire, docHash: "0x12" }))).toThrow(refused);
+    expect(() => decodeAuthorisation(JSON.stringify({ ...wire, nonce: "-1" }))).toThrow(refused);
+    expect(() => decodeAuthorisation(JSON.stringify({ ...wire, registrar: "qor1…" }))).toThrow(refused);
+    expect(() => decodeAuthorisation(JSON.stringify({ ...wire, deadline: undefined }))).toThrow(refused);
+    expect(() => decodeAuthorisation(JSON.stringify({ ...wire, deadline: "-5" }))).toThrow(refused);
   });
 
   it("caps the store at a 5 MB transcript sealed to one recipient", () => {
