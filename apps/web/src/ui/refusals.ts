@@ -1,7 +1,7 @@
 import { classifyEvmWindowRejection } from "@qorechain/evm";
 import { QorexError } from "bowline";
 import { isQoreSealError, type QoreSealError } from "bowline/seal";
-import { BaseError, ContractFunctionRevertedError } from "viem";
+import { BaseError, ContractFunctionRevertedError, HttpRequestError, LimitExceededRpcError, TimeoutError } from "viem";
 
 /** Flow section 5: the messages people see when something is refused. */
 export const REFUSALS = {
@@ -12,6 +12,10 @@ export const REFUSALS = {
   tooBig: "Transcripts can be up to 5 MB.",
   notForYou: "This file was changed or isn't for you.",
 } as const;
+
+/** Messages for when an answer couldn't be had, so a failed check is never mistaken for a result. */
+export const COULD_NOT_CHECK = "We couldn't reach QoreChain, so this couldn't be checked. Try again in a moment.";
+export const CARD_UNREAD = "This institution's card couldn't be read from QoreChain just now. Try again in a moment.";
 
 export function revokedMessage(revokedAt: Date): string {
   return `This transcript was revoked by its issuer on ${formatDate(revokedAt)}.`;
@@ -60,6 +64,7 @@ export function refusalFor(error: unknown): string {
   if (name && CONTRACT_ERRORS[name]) return CONTRACT_ERRORS[name];
   if (isQoreSealError(error)) return sealRefusal(error);
   if (error instanceof QorexError) return error.message;
+  if (isUnreachable(error)) return COULD_NOT_CHECK;
   const rejection = classifyEvmWindowRejection(error);
   if (rejection) return WINDOW_REMEDY[rejection];
   if (isUserRejection(error)) return "You declined the request in your wallet.";
@@ -72,10 +77,15 @@ function sealRefusal(error: QoreSealError): string {
   switch (error.code) {
     case "CARD_INVALID": {
       const reason = error.details?.reason;
-      return reason === "not-published" || reason === "not-found" ? REFUSALS.noCard : REFUSALS.cardMismatch;
+      if (reason === "not-published") return REFUSALS.noCard;
+      // The registry stores the card's hash but its event wasn't found: the read failed, not the card.
+      return reason === "not-found" ? CARD_UNREAD : REFUSALS.cardMismatch;
     }
     case "KEM_KEY_NOT_REGISTERED":
       return REFUSALS.noCard;
+    case "NETWORK_UNAVAILABLE":
+    case "KEM_REGISTRY_UNAVAILABLE":
+      return COULD_NOT_CHECK;
     case "NOT_A_RECIPIENT":
     case "DECRYPTION_FAILED":
     case "MALFORMED_ENVELOPE":
@@ -84,6 +94,13 @@ function sealRefusal(error: QoreSealError): string {
     default:
       return error.message;
   }
+}
+
+/** A network failure, timeout or rate limit, in viem or in the browser's own fetch. */
+function isUnreachable(error: unknown): boolean {
+  if (error instanceof TypeError && /fetch|network/i.test(error.message)) return true;
+  if (!(error instanceof BaseError)) return false;
+  return error.walk((e) => e instanceof HttpRequestError || e instanceof TimeoutError || e instanceof LimitExceededRpcError) !== null;
 }
 
 function isUserRejection(error: unknown): boolean {

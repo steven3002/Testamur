@@ -69,7 +69,7 @@ beforeAll(async () => {
     plaintext: pdf,
     maxBytes: MAX_PDF_BYTES,
   });
-  record = { docHash: fileHash(pdf), storageURI: "https://store.test/sealed.qseal", envelopeHash: fileHash(envelope) };
+  record = { docHash: fileHash(pdf), storageURI: "https://teststore.public.blob.vercel-storage.com/sealed/test.qseal", envelopeHash: fileHash(envelope) };
 }, 60_000);
 
 describe("openTranscript", () => {

@@ -61,7 +61,7 @@ export function RevokePage() {
     <section>
       <h1>Revoke a transcript</h1>
       <p className="hint">Only the registrar who issued a transcript can revoke it, with a post-quantum signature. Checks then show it as revoked.</p>
-      <PdfDrop onFile={load} label="Drop the transcript PDF you issued" />
+      <PdfDrop onFile={load} onError={(message) => (setPdf(undefined), setStatus(undefined), setError(message))} label="Drop the transcript PDF you issued" />
       {status && <StatusNotice status={status} />}
       {status?.state === "genuine" && address && !isIssuer && (
         <Notice tone="warn">The connected account didn't issue this transcript, so the registry will refuse to revoke it.</Notice>

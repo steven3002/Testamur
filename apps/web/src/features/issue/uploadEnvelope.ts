@@ -3,6 +3,7 @@ import { envelopeSize } from "bowline/seal";
 import { isAddress, isHex, type Address, type Hex } from "viem";
 
 import { REFUSALS } from "../../ui/refusals.js";
+import { assertStorageUrl } from "../inbox/storageUrl.js";
 import { MAX_PDF_BYTES } from "./issueText.js";
 
 /** The route that hands out upload tokens for the public sealed-file store. */
@@ -63,5 +64,6 @@ export async function uploadEnvelope(envelope: Uint8Array, auth: UploadAuthorisa
     clientPayload: encodeAuthorisation(auth),
     contentType: "application/octet-stream",
   });
+  assertStorageUrl(blob.url);
   return blob.url;
 }

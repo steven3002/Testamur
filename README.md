@@ -102,7 +102,7 @@ pnpm --filter keys start status <qor1… or 0x…>
   It holds no mnemonic and no signing key. Testamur refuses a key file with any other field.
 - **Where it lives:** on the institution's device only, saved with owner-only permissions (mode 600). The inbox reads it in the browser and never uploads it. Anyone holding it can open the transcripts sealed to that account, so keep it like a private key.
 - **If it is lost:** run `register` again with the same mnemonic, `--index` and `--seal-index <the index it had>`, which defaults to `--index`. The tool derives the same seed again, so the same file comes back. Nothing new is sent when the key on chain already matches.
-- **If it is exposed:** run `register` with a new `--seal-index`, which registers a new encryption key, then publish the new `card.json`. New transcripts are sealed to the new key. Keep the old file to open transcripts sealed before the change.
+- **If it is exposed:** move the old key file somewhere safe (the tool won't overwrite a different key file), then run `register` with a new `--seal-index`, which registers a new encryption key, and publish the new `card.json`. New transcripts are sealed to the new key. Keep the old file to open transcripts sealed before the change.
 
 ## Testnet deployment
 

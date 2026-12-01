@@ -5,7 +5,7 @@ import { BaseError, ContractFunctionExecutionError, ContractFunctionRevertedErro
 
 import { REGISTRY_ABI } from "../src/chain/generated/contracts.js";
 import { MAX_ENVELOPE_BYTES, decodeAuthorisation, encodeAuthorisation, envelopePathname } from "../src/features/issue/uploadEnvelope.js";
-import { REFUSALS, refusalFor, revertName, revokedMessage } from "../src/ui/refusals.js";
+import { CARD_UNREAD, REFUSALS, refusalFor, revertName, revokedMessage } from "../src/ui/refusals.js";
 
 function reverted(errorName: string, args?: readonly unknown[]): Error {
   const data = encodeErrorResult({ abi: REGISTRY_ABI, errorName, args } as Parameters<typeof encodeErrorResult>[0]);
@@ -68,7 +68,7 @@ describe("refusals", () => {
   it("maps card and sealing errors to the flow's messages", () => {
     const card = (reason: string) => new QoreSealError("CARD_INVALID", "card", { reason });
     expect(refusalFor(card("not-published"))).toBe(REFUSALS.noCard);
-    expect(refusalFor(card("not-found"))).toBe(REFUSALS.noCard);
+    expect(refusalFor(card("not-found"))).toBe(CARD_UNREAD);
     expect(refusalFor(new QoreSealError("KEM_KEY_NOT_REGISTERED", "no key"))).toBe(REFUSALS.noCard);
     expect(refusalFor(card("hash-mismatch"))).toBe(REFUSALS.cardMismatch);
     expect(refusalFor(card("other-account"))).toBe(REFUSALS.cardMismatch);
