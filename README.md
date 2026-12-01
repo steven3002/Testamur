@@ -183,7 +183,21 @@ The demo accounts are throwaway testnet accounts, and the demo transcripts are s
 - **QoreSeal** (`@qorechain/qoreseal`, Apache-2.0) for sealing and opening, and the pattern from QoreChain's official Build Before Q-Day [workshop 3](https://github.com/qorechain/build-before-qday/tree/main/workshop-3/01-qoreseal) (Apache-2.0).
 - **`create-qorechain-dapp`** (hardhat and viem-wagmi templates), plus `@qorechain/sdk`, `@qorechain/evm` and `@qorechain/qorex-rainbowkit`.
 - **Bowline**, our open-source helper library for QoreChain post-quantum approvals (`PQApproval`, `PQText`, `signText`) and sealing (`registerSealKey`, `findCard`, `sealTo`, `openWithKeyFile`). Repository link to follow.
-- **Other libraries:** Solidity, Hardhat 3, viem, wagmi, RainbowKit, React, React Router, `@vercel/blob`, `@cosmjs/stargate`, Vitest, TypeScript and pnpm.
+- **Other libraries:** Solidity, Hardhat 3, viem, wagmi, RainbowKit, React, React Router, `@vercel/blob`, `@cosmjs/stargate`, Tailwind CSS, Lucide, Fontsource, Vitest, TypeScript and pnpm.
+
+## Design and credits
+
+Visual style inspired by designs on Dribbble.
+
+- **Look:** warm off-white surfaces, near-black ink and a violet accent, with soft rounded cards and a pill navigation. Every text pair and every control boundary is checked against WCAG 2.2 AA, and `pnpm --filter web test` fails if a palette change breaks a ratio. Status colours keep one meaning each (genuine, checking, needs attention, not genuine, couldn't check) and always come with an icon and a word.
+- **Styling:** [Tailwind CSS](https://tailwindcss.com) 3.4 (MIT) through PostCSS. Version 4 needs Safari 16.4, and the QoreX app supports iOS from 15.1.
+- **Fonts**, self-hosted from Fontsource (latin subsets only, so the page makes no request to a font service):
+  - [Barlow Condensed](https://github.com/jpt/barlow) (SIL Open Font License 1.1, The Barlow Project Authors) for headlines;
+  - [Inter](https://github.com/rsms/inter) (SIL Open Font License 1.1, The Inter Project Authors) for the interface;
+  - addresses and fingerprints use the device's own monospace font.
+- **Icons:** [Lucide](https://lucide.dev) (ISC, with MIT for the icons derived from Feather).
+- **The mark** and the verification and envelope drawings are our own.
+- **Wallet:** the Connect button is RainbowKit's, drawn through its custom renderer; the wallet dialogs use its light theme with our accent.
 
 ## Roadmap
 

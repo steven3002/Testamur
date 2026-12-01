@@ -1,0 +1,234 @@
+@import "@fontsource/barlow-condensed/latin-700.css";
+@import "@fontsource/barlow-condensed/latin-800.css";
+
+/* Inter, variable, latin only. The package's own entry point also pulls in every other alphabet. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-paper font-sans text-base text-ink antialiased;
+    margin: 0;
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-ink;
+    margin: 0;
+  }
+  h1 {
+    @apply font-display text-5xl font-extrabold uppercase leading-[0.94] tracking-[-0.01em] sm:text-6xl lg:text-7xl;
+  }
+  h2 {
+    @apply font-display text-4xl font-extrabold uppercase leading-[0.98] tracking-[-0.005em] sm:text-5xl;
+  }
+  h3 {
+    @apply text-lg font-semibold leading-snug;
+  }
+  p {
+    margin: 0;
+  }
+  a {
+    @apply text-violet-deep underline decoration-violet-deep/40 underline-offset-2;
+  }
+  a:hover {
+    @apply decoration-violet-deep;
+  }
+  code,
+  .mono {
+    @apply font-mono text-[0.9em];
+    overflow-wrap: anywhere;
+  }
+  :focus-visible {
+    outline: 3px solid theme("colors.violet");
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .on-ink :focus-visible {
+    outline-color: theme("colors.ring-on-ink");
+  }
+  ::selection {
+    background: theme("colors.lavender");
+    color: theme("colors.ink");
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply absolute left-4 top-0 z-[100] -translate-y-24 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-on-ink no-underline;
+  }
+  .skip-link:focus {
+    @apply translate-y-4;
+  }
+
+  /* Page frame */
+  .frame {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .frame-narrow {
+    @apply mx-auto w-full max-w-3xl px-4 sm:px-6;
+  }
+
+  /* Surfaces: soft, rounded, floating */
+  .card {
+    @apply rounded-3xl border border-line bg-sheet p-5 shadow-float sm:p-7;
+  }
+  .card-tint {
+    @apply rounded-3xl bg-lavender p-5 sm:p-7;
+  }
+  .card-ink {
+    @apply rounded-3xl bg-ink p-5 text-on-ink sm:p-7;
+  }
+
+  /* Buttons: pills, 48 px tall on touch */
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-base font-semibold no-underline transition-colors duration-100;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    @apply cursor-not-allowed opacity-50;
+  }
+  .btn-primary {
+    @apply bg-violet text-on-ink hover:bg-violet-deep;
+  }
+  .btn-primary:hover {
+    @apply text-on-ink;
+  }
+  .btn-ink {
+    @apply bg-ink text-on-ink hover:bg-ink2;
+  }
+  .btn-ink:hover {
+    @apply text-on-ink;
+  }
+  .btn-quiet {
+    @apply border-control bg-sheet text-ink hover:bg-mist;
+  }
+  .btn-quiet:hover {
+    @apply text-ink;
+  }
+  .btn-danger {
+    @apply bg-bad text-on-ink hover:brightness-90;
+  }
+  .btn-sm {
+    @apply min-h-[40px] px-4 text-sm;
+  }
+
+  /* Chips: a word and an icon, never colour alone */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide;
+  }
+  .chip-demo {
+    @apply bg-demo-bg text-demo-ink;
+  }
+  .chip-genuine {
+    @apply bg-genuine-tint text-genuine;
+  }
+  .chip-bad {
+    @apply bg-bad-tint text-bad;
+  }
+  .chip-warn {
+    @apply bg-warn-tint text-warn;
+  }
+  .chip-idle {
+    @apply bg-idle-tint text-idle;
+  }
+  .chip-checking {
+    @apply bg-checking-tint text-checking;
+  }
+
+  /* Forms */
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+  .input {
+    @apply min-h-[48px] w-full rounded-2xl border-2 border-control bg-sheet px-4 py-2 font-sans text-base text-ink placeholder:text-muted;
+  }
+  .help {
+    @apply text-sm text-muted;
+  }
+
+  /* Page notices (one at a time) */
+  .page-notice {
+    @apply flex items-start gap-3 rounded-2xl border-2 px-4 py-3 text-sm font-medium;
+  }
+}
+
+/*
+ * The pages that have not been rebuilt yet still use the first version's class names. These rules keep them
+ * readable on the new look, and go when the last page is rebuilt.
+ */
+@layer components {
+  .shell {
+    @apply frame py-6;
+  }
+  .hint {
+    @apply text-sm text-muted;
+  }
+  .main section,
+  .legacy-card {
+    @apply mb-4 rounded-3xl border border-line bg-sheet p-5 shadow-float sm:p-7;
+  }
+  .main section > h1 {
+    @apply mb-3 text-4xl sm:text-5xl;
+  }
+  .main label:not(.drop) {
+    @apply field-label mt-4;
+  }
+  .main input[type="text"],
+  .main select {
+    @apply input;
+  }
+  .main button {
+    @apply btn btn-primary mt-3;
+  }
+  .drop {
+    @apply mt-3 block cursor-pointer rounded-2xl border-2 border-dashed border-control bg-paper p-6 text-center text-sm font-medium;
+  }
+  .notice {
+    @apply mt-3 rounded-2xl border-2 border-violet-deep bg-checking-tint px-4 py-3 text-sm;
+  }
+  .notice-ok {
+    @apply border-genuine bg-genuine-tint;
+  }
+  .notice-warn {
+    @apply border-warn bg-warn-tint;
+  }
+  .notice-bad {
+    @apply border-bad bg-bad-tint;
+  }
+  .list {
+    @apply m-0 mt-4 list-none p-0;
+  }
+  .list li {
+    @apply border-t border-line py-3;
+  }
+}
