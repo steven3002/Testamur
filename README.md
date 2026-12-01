@@ -69,7 +69,7 @@ npx create-qorechain-dapp@0.14.0 web --template viem-wagmi --network testnet --p
 
 ## Run locally
 
-Requires Node.js 22 and pnpm 11. Testamur uses [Bowline](#built-with), linked by local path until its public release. Place a Bowline checkout two folders above this repository (`../../pq-kit` from the repository root), with `pnpm install && pnpm build` run inside it.
+Requires Node.js 22 and pnpm 11. Testamur uses [Bowline](#built-with), which `pnpm install` fetches from its public release (`github:steven3002/bowline#v0.3.0`).
 
 ```sh
 pnpm install
@@ -183,7 +183,7 @@ The demo accounts are throwaway testnet accounts, and the demo transcripts are s
 - **QoreChain:** testnet, the QoreX wallet, the on-chain ML-KEM key registry, and the `pqcVerify` and `pqcKeyStatus` precompiles.
 - **QoreSeal** (`@qorechain/qoreseal`, Apache-2.0) for sealing and opening, and the pattern from QoreChain's official Build Before Q-Day [workshop 3](https://github.com/qorechain/build-before-qday/tree/main/workshop-3/01-qoreseal) (Apache-2.0).
 - **`create-qorechain-dapp`** (hardhat and viem-wagmi templates), plus `@qorechain/sdk`, `@qorechain/evm` and `@qorechain/qorex-rainbowkit`.
-- **Bowline**, our open-source helper library for QoreChain post-quantum approvals (`PQApproval`, `PQText`, `signText`) and sealing (`registerSealKey`, `findCard`, `sealTo`, `openWithKeyFile`). Repository link to follow.
+- **[Bowline](https://github.com/steven3002/bowline)** 0.3.0, our open-source helper library for QoreChain post-quantum approvals (`PQApproval`, `PQText`, `signText`) and sealing (`registerSealKey`, `findCard`, `sealTo`, `openWithKeyFile`).
 - **Other libraries:** Solidity, Hardhat 3, viem, wagmi, RainbowKit, React, React Router, `@vercel/blob`, `@cosmjs/stargate`, Tailwind CSS, Lucide, Fontsource, Vitest, TypeScript and pnpm.
 
 ## Design and credits
