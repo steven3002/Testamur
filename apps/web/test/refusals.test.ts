@@ -1,8 +1,10 @@
 import { QorexError } from "bowline";
+import { NOT_FOR_YOU_MESSAGE, QoreSealError } from "bowline/seal";
 import { describe, expect, it } from "vitest";
 import { BaseError, ContractFunctionExecutionError, ContractFunctionRevertedError, encodeErrorResult } from "viem";
 
 import { REGISTRY_ABI } from "../src/chain/generated/contracts.js";
+import { MAX_ENVELOPE_BYTES, decodeAuthorisation, encodeAuthorisation, envelopePathname } from "../src/features/issue/uploadEnvelope.js";
 import { REFUSALS, refusalFor, revertName, revokedMessage } from "../src/ui/refusals.js";
 
 function reverted(errorName: string, args?: readonly unknown[]): Error {
@@ -61,5 +63,48 @@ describe("refusals", () => {
   it("explains a declined wallet request", () => {
     const declined = new BaseError("User rejected the request.", { cause: Object.assign(new Error("rejected"), { code: 4001 }) });
     expect(refusalFor(declined)).toBe("You declined the request in your wallet.");
+  });
+
+  it("maps card and sealing errors to the flow's messages", () => {
+    const card = (reason: string) => new QoreSealError("CARD_INVALID", "card", { reason });
+    expect(refusalFor(card("not-published"))).toBe(REFUSALS.noCard);
+    expect(refusalFor(card("not-found"))).toBe(REFUSALS.noCard);
+    expect(refusalFor(new QoreSealError("KEM_KEY_NOT_REGISTERED", "no key"))).toBe(REFUSALS.noCard);
+    expect(refusalFor(card("hash-mismatch"))).toBe(REFUSALS.cardMismatch);
+    expect(refusalFor(card("other-account"))).toBe(REFUSALS.cardMismatch);
+    expect(refusalFor(new QoreSealError("CARD_INVALID", "the card signature does not verify"))).toBe(REFUSALS.cardMismatch);
+    for (const code of ["NOT_A_RECIPIENT", "DECRYPTION_FAILED", "MALFORMED_ENVELOPE"] as const) {
+      expect(refusalFor(new QoreSealError(code, "x")), code).toBe(REFUSALS.notForYou);
+    }
+    expect(NOT_FOR_YOU_MESSAGE).toBe(REFUSALS.notForYou);
+  });
+});
+
+describe("upload approval", () => {
+  const auth = {
+    registrar: "0x228bFAE0323574366FAa65bbD4BC7f860B3488E8",
+    docHash: `0x${"ab".repeat(32)}`,
+    recipient: "0xc6f31E6F3012bfEb958Bfd509d08376bF9DEa6Fc",
+    envelopeHash: `0x${"cd".repeat(32)}`,
+    nonce: 18446744073709551615n,
+    signature: "0x0102",
+  } as const;
+
+  it("round-trips the registrar's signed issue approval", () => {
+    expect(decodeAuthorisation(encodeAuthorisation(auth))).toEqual(auth);
+    expect(envelopePathname(auth.docHash)).toBe(`sealed/0x${"ab".repeat(32)}.qseal`);
+  });
+
+  it("refuses a missing, malformed or incomplete approval", () => {
+    const refused = /doesn't carry a valid issue approval/;
+    expect(() => decodeAuthorisation(null)).toThrow(refused);
+    expect(() => decodeAuthorisation("not json")).toThrow(refused);
+    expect(() => decodeAuthorisation(JSON.stringify({ ...auth, nonce: "1", docHash: "0x12" }))).toThrow(refused);
+    expect(() => decodeAuthorisation(JSON.stringify({ ...auth, nonce: "-1" }))).toThrow(refused);
+    expect(() => decodeAuthorisation(JSON.stringify({ ...auth, nonce: "1", registrar: "qor1…" }))).toThrow(refused);
+  });
+
+  it("caps the store at a 5 MB transcript sealed to one recipient", () => {
+    expect(MAX_ENVELOPE_BYTES).toBe(5 * 1024 * 1024 + 56 + 1664);
   });
 });

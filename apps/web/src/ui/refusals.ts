@@ -1,5 +1,6 @@
 import { classifyEvmWindowRejection } from "@qorechain/evm";
 import { QorexError } from "bowline";
+import { isQoreSealError, type QoreSealError } from "bowline/seal";
 import { BaseError, ContractFunctionRevertedError } from "viem";
 
 /** Flow section 5: the messages people see when something is refused. */
@@ -57,12 +58,32 @@ export function revertName(error: unknown): string | undefined {
 export function refusalFor(error: unknown): string {
   const name = revertName(error);
   if (name && CONTRACT_ERRORS[name]) return CONTRACT_ERRORS[name];
+  if (isQoreSealError(error)) return sealRefusal(error);
   if (error instanceof QorexError) return error.message;
   const rejection = classifyEvmWindowRejection(error);
   if (rejection) return WINDOW_REMEDY[rejection];
   if (isUserRejection(error)) return "You declined the request in your wallet.";
   if (error instanceof BaseError) return error.shortMessage;
   return error instanceof Error ? error.message : String(error);
+}
+
+/** Sealing, opening and card errors from Bowline's seal module. */
+function sealRefusal(error: QoreSealError): string {
+  switch (error.code) {
+    case "CARD_INVALID": {
+      const reason = error.details?.reason;
+      return reason === "not-published" || reason === "not-found" ? REFUSALS.noCard : REFUSALS.cardMismatch;
+    }
+    case "KEM_KEY_NOT_REGISTERED":
+      return REFUSALS.noCard;
+    case "NOT_A_RECIPIENT":
+    case "DECRYPTION_FAILED":
+    case "MALFORMED_ENVELOPE":
+    case "UNSUPPORTED_VERSION":
+      return REFUSALS.notForYou;
+    default:
+      return error.message;
+  }
 }
 
 function isUserRejection(error: unknown): boolean {
