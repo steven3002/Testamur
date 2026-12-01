@@ -4,14 +4,13 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAccount } from "wagmi";
 
+import { EXPLORER, REPOSITORY } from "../ui/links.js";
 import { Logo } from "../ui/Logo.js";
 import { PAGE_NOTICE_TEXT, pickPageNotice } from "../ui/pageNotice.js";
 import { TestnetChip } from "../ui/TestnetChip.js";
 import { PUBLIC_LINKS, WORKSPACES, WORKSPACE_PATHS } from "./nav.js";
 import { WalletButton } from "./WalletButton.js";
 
-const REPOSITORY = "https://github.com/steven3002/Testamur";
-const EXPLORER = "https://explore.qore.network";
 
 const pill = (active: boolean) =>
   `inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-sm font-semibold no-underline transition-colors duration-100 ${

@@ -7,15 +7,26 @@ import type { TranscriptStatus } from "./CheckerPage.js";
 export type StepState = "passed" | "failed" | "attention" | "checking" | "waiting" | "skipped" | "unavailable";
 
 export interface CheckStep {
-  id: "fingerprint" | "found" | "accredited" | "not-revoked";
+  id: "fingerprint" | "found" | "accredited" | "not-revoked" | "download" | "open";
   title: string;
   state: StepState;
   /** One plain sentence about this step, shown under its title. */
   detail?: string;
+  /** Replaces the state's usual word, for a step with a more exact one ("Couldn't fetch"). */
+  stateWord?: string;
 }
 
 /** The verdict's meaning. Each kind has one fixed tone, an icon and a word, so colour is never the only signal. */
-export type VerdictKind = "checking" | "genuine" | "attention" | "revoked" | "not-on-record" | "couldnt-check" | "not-a-pdf";
+export type VerdictKind =
+  | "checking"
+  | "genuine"
+  | "attention"
+  | "revoked"
+  | "not-on-record"
+  | "couldnt-check"
+  | "not-a-pdf"
+  | "couldnt-fetch"
+  | "cant-open";
 export type Tone = "genuine" | "bad" | "warn" | "idle" | "checking";
 
 export interface Verdict {
@@ -30,7 +41,9 @@ export interface Verdict {
   assertive: boolean;
 }
 
-const TITLES: Record<CheckStep["id"], string> = {
+export const TITLES: Record<CheckStep["id"], string> = {
+  download: "Sealed file downloaded",
+  open: "Opened with your key file",
   fingerprint: "Fingerprint made in your browser",
   found: "Found on QoreChain",
   accredited: "Issued by an accredited registrar",
