@@ -1,13 +1,11 @@
-import { qorechainTestnet } from "@qorechain/evm";
-import { useState, type ChangeEvent, type DragEvent } from "react";
 import type { Address, Hex } from "viem";
-import { usePublicClient } from "wagmi";
+import type { usePublicClient } from "wagmi";
 
 import { latestFreshBlock } from "../../chain/freshness.js";
 import { REGISTRY_ABI, REGISTRY_ADDRESS } from "../../chain/generated/contracts.js";
 import { AddressFull } from "../../ui/AddressFull.js";
 import { Notice } from "../../ui/Notice.js";
-import { REFUSALS, formatDate, refusalFor, revokedMessage, withdrawnMessage } from "../../ui/refusals.js";
+import { REFUSALS, formatDate, revokedMessage, withdrawnMessage } from "../../ui/refusals.js";
 import { MAX_PDF_BYTES, fileHash } from "../issue/issueText.js";
 
 export interface DroppedPdf {
@@ -22,30 +20,6 @@ export async function readPdf(file: Pick<File, "name" | "size" | "arrayBuffer">)
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (bytes.length > MAX_PDF_BYTES) throw new Error(REFUSALS.tooBig);
   return { name: file.name, bytes, docHash: fileHash(bytes) };
-}
-
-interface PdfDropProps {
-  onFile: (pdf: DroppedPdf) => void;
-  onError?: (message: string) => void;
-  label?: string;
-}
-
-/** A drop zone that reads a PDF into memory and hashes it. Nothing leaves the browser. */
-export function PdfDrop({ onFile, onError, label = "Drop a transcript PDF here, or choose one" }: PdfDropProps) {
-  const read = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      onFile(await readPdf(file));
-    } catch (e) {
-      onError?.(refusalFor(e));
-    }
-  };
-  return (
-    <label className="drop" onDragOver={(e: DragEvent) => e.preventDefault()} onDrop={(e: DragEvent) => (e.preventDefault(), read(e.dataTransfer.files[0]))}>
-      {label}
-      <input type="file" accept="application/pdf,.pdf" hidden onChange={(e: ChangeEvent<HTMLInputElement>) => read(e.target.files?.[0])} />
-    </label>
-  );
 }
 
 export interface TranscriptStatus {
@@ -115,41 +89,5 @@ export function StatusNotice({ status }: { status: TranscriptStatus }) {
       Genuine: issued by <AddressFull address={status.issuer!} />, {status.issuerAccredited ? "accredited" : "not accredited"}, on{" "}
       {formatDate(status.issuedAt!)}.{checked}
     </Notice>
-  );
-}
-
-export function CheckerPage() {
-  const client = usePublicClient({ chainId: qorechainTestnet.id });
-  const [pdf, setPdf] = useState<DroppedPdf>();
-  const [status, setStatus] = useState<TranscriptStatus>();
-  const [error, setError] = useState<string>();
-
-  const check = async (dropped: DroppedPdf) => {
-    setPdf(dropped);
-    setStatus(undefined);
-    setError(undefined);
-    try {
-      setStatus(await readStatus(client!, dropped.docHash));
-    } catch (e) {
-      setError(refusalFor(e));
-    }
-  };
-
-  return (
-    <section>
-      <h1>Check a transcript</h1>
-      <p className="hint">
-        Anyone can check a copy. The PDF is hashed in your browser and only its fingerprint is looked up on QoreChain; the file
-        itself is never uploaded.
-      </p>
-      <PdfDrop onFile={check} onError={(message) => (setPdf(undefined), setStatus(undefined), setError(message))} />
-      {pdf && (
-        <p className="hint">
-          {pdf.name}: fingerprint <code>{pdf.docHash}</code>
-        </p>
-      )}
-      {status && <StatusNotice status={status} />}
-      {error && <Notice tone="bad">{error}</Notice>}
-    </section>
   );
 }

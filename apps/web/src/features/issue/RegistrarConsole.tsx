@@ -11,7 +11,8 @@ import { COSMOS_CHAIN_ID, REST } from "../../chain/rest.js";
 import { Notice } from "../../ui/Notice.js";
 import { REFUSALS, refusalFor } from "../../ui/refusals.js";
 import { readCard } from "../cards/readCard.js";
-import { PdfDrop, type DroppedPdf } from "../checker/CheckerPage.js";
+import type { DroppedPdf } from "../checker/CheckerPage.js";
+import { FilePicker } from "../../ui/FilePicker.js";
 import { MAX_PDF_BYTES, SEAL_PURPOSE, fileHash, issueText, newNonce } from "./issueText.js";
 import { uploadEnvelope } from "./uploadEnvelope.js";
 
@@ -101,11 +102,7 @@ export function RegistrarConsole() {
       </p>
       <label htmlFor="recipient">Receiving institution's address</label>
       <input id="recipient" type="text" value={recipientInput} onChange={(e) => setRecipientInput(e.target.value)} placeholder="0x… or qor1…" />
-      <PdfDrop
-        onFile={(dropped) => (setPdf(dropped), setError(undefined))}
-        onError={(message) => (setPdf(undefined), setError(message))}
-        label="Drop the transcript PDF here (up to 5 MB), or choose one"
-      />
+      <FilePicker onPdf={(dropped) => (setPdf(dropped), setError(undefined))} onRefused={(message) => (setPdf(undefined), setError(message))} label="Choose the transcript PDF (up to 5 MB)" />
       {pdf && (
         <p className="hint">
           {pdf.name}: {pdf.bytes.length.toLocaleString("en-GB")} bytes, fingerprint <code>{pdf.docHash}</code>
