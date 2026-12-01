@@ -195,7 +195,7 @@ function Header() {
 }
 
 /** One notice at a time, most important first. */
-function PageNotice({ kind }: { kind: "offline" | "wrong-network" }) {
+export function PageNotice({ kind }: { kind: "offline" | "wrong-network" }) {
   const Icon = kind === "offline" ? WifiOff : AlertTriangle;
   return (
     <div className="frame pt-2">
