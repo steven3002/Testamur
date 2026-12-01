@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@cosmjs/stargate": "0.39.0",
-    "bowline": "link:../../../../pq-kit",
+    "bowline": "github:steven3002/bowline#v0.3.0",
     "viem": "~2.53.1"
   },
   "devDependencies": {
