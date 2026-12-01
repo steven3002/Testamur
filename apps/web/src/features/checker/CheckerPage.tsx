@@ -7,7 +7,7 @@ import { latestFreshBlock } from "../../chain/freshness.js";
 import { REGISTRY_ABI, REGISTRY_ADDRESS } from "../../chain/generated/contracts.js";
 import { AddressFull } from "../../ui/AddressFull.js";
 import { Notice } from "../../ui/Notice.js";
-import { REFUSALS, formatDate, refusalFor, revokedMessage } from "../../ui/refusals.js";
+import { REFUSALS, formatDate, refusalFor, revokedMessage, withdrawnMessage } from "../../ui/refusals.js";
 import { MAX_PDF_BYTES, fileHash } from "../issue/issueText.js";
 
 export interface DroppedPdf {
@@ -54,6 +54,8 @@ export interface TranscriptStatus {
   issuedAt?: Date;
   revokedAt?: Date;
   issuerAccredited?: boolean;
+  /** When the accrediting body withdrew the issuer's accreditation, if it did. */
+  accreditationWithdrawnAt?: Date;
   /** The block the answer was read at, so a late or stale answer can be told apart. */
   checkedBlock?: bigint;
 }
@@ -69,13 +71,17 @@ export async function readStatus(client: Pick<NonNullable<ReturnType<typeof useP
     args: [docHash],
   });
   if (state === 0) return { state: "unknown", checkedBlock };
-  const issuerAccredited = await client.readContract({ address: REGISTRY_ADDRESS, abi: REGISTRY_ABI, functionName: "accredited", args: [issuer] });
+  const [issuerAccredited, withdrawnAt] = await Promise.all([
+    client.readContract({ address: REGISTRY_ADDRESS, abi: REGISTRY_ABI, functionName: "accredited", args: [issuer] }),
+    client.readContract({ address: REGISTRY_ADDRESS, abi: REGISTRY_ABI, functionName: "withdrawnAt", args: [issuer] }),
+  ]);
   return {
     state: state === 2 ? "revoked" : "genuine",
     issuer,
     issuedAt: new Date(Number(issuedAt) * 1000),
     revokedAt: revokedAt > 0n ? new Date(Number(revokedAt) * 1000) : undefined,
     issuerAccredited,
+    accreditationWithdrawnAt: withdrawnAt > 0n ? new Date(Number(withdrawnAt) * 1000) : undefined,
     checkedBlock,
   };
 }
@@ -94,6 +100,13 @@ export function StatusNotice({ status }: { status: TranscriptStatus }) {
       <Notice tone="bad">
         {revokedMessage(status.revokedAt!)}
         {checked}
+      </Notice>
+    );
+  }
+  if (!status.issuerAccredited && status.accreditationWithdrawnAt) {
+    return (
+      <Notice tone="warn">
+        {withdrawnMessage(status.issuedAt!, status.accreditationWithdrawnAt)} Issued by <AddressFull address={status.issuer!} />.{checked}
       </Notice>
     );
   }

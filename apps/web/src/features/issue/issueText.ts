@@ -20,20 +20,34 @@ export function newNonce(): bigint {
   return (BigInt(words[0]) << 32n) | BigInt(words[1]);
 }
 
-export function issueText(registry: Address, docHash: Hex, recipient: Address, envelopeHash: Hex, nonce: bigint): string {
+/** What the registrar signs to issue a transcript: app, chain, registry, signer, document, recipient, sealed file, nonce and deadline. */
+export function issueText(
+  registry: Address,
+  signer: Address,
+  docHash: Hex,
+  recipient: Address,
+  envelopeHash: Hex,
+  nonce: bigint,
+  deadline: bigint,
+): string {
   return approvalText(APP_VERSION, "issue", [
     { kind: "address", value: registry },
+    { kind: "address", value: signer },
     { kind: "bytes32", value: docHash },
     { kind: "address", value: recipient },
     { kind: "bytes32", value: envelopeHash },
     { kind: "uint256", value: nonce },
+    { kind: "uint256", value: deadline },
   ]);
 }
 
-export function revokeText(registry: Address, docHash: Hex, nonce: bigint): string {
+/** What the issuing registrar signs to revoke a transcript. */
+export function revokeText(registry: Address, signer: Address, docHash: Hex, nonce: bigint, deadline: bigint): string {
   return approvalText(APP_VERSION, "revoke", [
     { kind: "address", value: registry },
+    { kind: "address", value: signer },
     { kind: "bytes32", value: docHash },
     { kind: "uint256", value: nonce },
+    { kind: "uint256", value: deadline },
   ]);
 }

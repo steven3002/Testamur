@@ -14,7 +14,7 @@ export interface IssuedRecord {
   recipient: Address;
   storageURI: string;
   envelopeHash: Hex;
-  blockNumber: bigint;
+  issuedAt: Date;
 }
 
 export type FetchEnvelope = (url: string) => Promise<Uint8Array>;

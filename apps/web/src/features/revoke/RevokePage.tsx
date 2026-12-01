@@ -4,6 +4,7 @@ import { useState } from "react";
 import { isAddressEqual, type Hex } from "viem";
 import { useAccount, usePublicClient, useWriteContract } from "wagmi";
 
+import { signingDeadline } from "../../chain/freshness.js";
 import { REGISTRY_ABI, REGISTRY_ADDRESS } from "../../chain/generated/contracts.js";
 import { COSMOS_CHAIN_ID } from "../../chain/rest.js";
 import { Notice } from "../../ui/Notice.js";
@@ -37,10 +38,11 @@ export function RevokePage() {
     try {
       if (!REGISTRY_ADDRESS || !client || !address || !pdf) throw new Error("Connect QoreX on the testnet first.");
       const nonce = newNonce();
+      const deadline = await signingDeadline(client);
       setStep("Sign the revocation in QoreX…");
-      const signed = await signText({ chainId: COSMOS_CHAIN_ID, signer: address, text: revokeText(REGISTRY_ADDRESS, pdf.docHash, nonce) });
+      const signed = await signText({ chainId: COSMOS_CHAIN_ID, signer: address, text: revokeText(REGISTRY_ADDRESS, address, pdf.docHash, nonce, deadline) });
       setStep("Checking the signature on QoreChain…");
-      const call = { address: REGISTRY_ADDRESS, abi: REGISTRY_ABI, functionName: "revoke", args: [pdf.docHash, nonce, signed.pqSignatureHex] } as const;
+      const call = { address: REGISTRY_ADDRESS, abi: REGISTRY_ABI, functionName: "revoke", args: [pdf.docHash, nonce, deadline, signed.pqSignatureHex] } as const;
       await client.simulateContract({ ...call, account: address });
       setStep("Approve the transaction in QoreX…");
       const hash = await writeContractAsync({ ...call, chainId: qorechainTestnet.id });

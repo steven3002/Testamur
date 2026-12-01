@@ -1,36 +1,18 @@
 import { qorechainTestnet } from "@qorechain/evm";
 import { evmAddress } from "bowline";
-import { DEFAULT_LOG_BLOCK_RANGE, parseSealKeyFile, type SealKeyFile } from "bowline/seal";
+import { parseSealKeyFile, type SealKeyFile } from "bowline/seal";
 import { useEffect, useState, type ChangeEvent } from "react";
 import type { Address, Hex } from "viem";
 import { usePublicClient } from "wagmi";
 
-import { REGISTRY_ABI, REGISTRY_ADDRESS, REGISTRY_DEPLOY_BLOCK } from "../../chain/generated/contracts.js";
+import { REGISTRY_ADDRESS } from "../../chain/generated/contracts.js";
 import { COSMOS_CHAIN_ID } from "../../chain/rest.js";
 import { AddressFull } from "../../ui/AddressFull.js";
 import { Notice } from "../../ui/Notice.js";
-import { refusalFor } from "../../ui/refusals.js";
+import { formatDate, refusalFor } from "../../ui/refusals.js";
 import { StatusNotice, readStatus, type TranscriptStatus } from "../checker/CheckerPage.js";
+import { INBOX_PAGE_SIZE, listInbox } from "./listInbox.js";
 import { openTranscript, type IssuedRecord } from "./openTranscript.js";
-
-type Client = NonNullable<ReturnType<typeof usePublicClient>>;
-
-/** Every transcript issued to `recipient`, newest first, read from `Issued` events in RPC-sized block ranges. */
-async function listIssued(client: Client, registry: Address, recipient: Address): Promise<IssuedRecord[]> {
-  const records: IssuedRecord[] = [];
-  for (let to = await client.getBlockNumber(); to >= REGISTRY_DEPLOY_BLOCK; ) {
-    const from = to - DEFAULT_LOG_BLOCK_RANGE + 1n > REGISTRY_DEPLOY_BLOCK ? to - DEFAULT_LOG_BLOCK_RANGE + 1n : REGISTRY_DEPLOY_BLOCK;
-    const logs = await client.getContractEvents({ address: registry, abi: REGISTRY_ABI, eventName: "Issued", args: { recipient }, fromBlock: from, toBlock: to });
-    for (const log of logs.reverse()) {
-      const { docHash, issuer, storageURI, envelopeHash } = log.args;
-      if (docHash && issuer && storageURI !== undefined && envelopeHash) {
-        records.push({ docHash, issuer, recipient, storageURI, envelopeHash, blockNumber: log.blockNumber });
-      }
-    }
-    to = from - 1n;
-  }
-  return records;
-}
 
 interface Opened {
   docHash: Hex;
@@ -44,6 +26,8 @@ export function InboxPage() {
   const client = usePublicClient({ chainId: qorechainTestnet.id });
   const [keyFile, setKeyFile] = useState<SealKeyFile>();
   const [records, setRecords] = useState<IssuedRecord[]>();
+  const [total, setTotal] = useState(0);
+  const [checkedBlock, setCheckedBlock] = useState<bigint>();
   const [opened, setOpened] = useState<Opened>();
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
@@ -67,7 +51,27 @@ export function InboxPage() {
       const parsed = parseSealKeyFile(await file.text(), { chainId: COSMOS_CHAIN_ID });
       setKeyFile(parsed);
       setBusy("Looking for transcripts sent to you…");
-      setRecords(await listIssued(client, REGISTRY_ADDRESS, evmAddress(parsed.address) as Address));
+      const page = await listInbox(client, REGISTRY_ADDRESS, evmAddress(parsed.address) as Address);
+      setRecords(page.records);
+      setTotal(page.total);
+      setCheckedBlock(page.checkedBlock);
+    } catch (e) {
+      setError(refusalFor(e));
+    } finally {
+      setBusy(undefined);
+    }
+  };
+
+  const more = async () => {
+    if (!keyFile || !client || !REGISTRY_ADDRESS || !records) return;
+    setError(undefined);
+    setBusy("Loading more transcripts…");
+    try {
+      const page = await listInbox(client, REGISTRY_ADDRESS, evmAddress(keyFile.address) as Address, records.length, INBOX_PAGE_SIZE);
+      const seen = new Set(records.map((r) => r.docHash));
+      setRecords([...records, ...page.records.filter((r) => !seen.has(r.docHash))]);
+      setTotal(page.total);
+      setCheckedBlock(page.checkedBlock);
     } catch (e) {
       setError(refusalFor(e));
     } finally {
@@ -104,13 +108,15 @@ export function InboxPage() {
       </label>
       {busy && <Notice>{busy}</Notice>}
       {error && <Notice tone="bad">{error}</Notice>}
-      {records?.length === 0 && <Notice>No transcripts have been issued to this account yet.</Notice>}
+      {records?.length === 0 && (
+        <Notice>No transcripts have been issued to this account yet. Checked at block {checkedBlock?.toString()}.</Notice>
+      )}
       {records && records.length > 0 && (
         <ul className="list">
           {records.map((record) => (
             <li key={record.docHash}>
               <p>
-                Fingerprint <code>{record.docHash}</code>, block {record.blockNumber.toString()}
+                Fingerprint <code>{record.docHash}</code>, issued {formatDate(record.issuedAt)}
                 <br />
                 From <AddressFull address={record.issuer} />
               </p>
@@ -127,6 +133,11 @@ export function InboxPage() {
             </li>
           ))}
         </ul>
+      )}
+      {records && records.length < total && (
+        <button type="button" disabled={!!busy} onClick={more}>
+          Show more ({total - records.length} left)
+        </button>
       )}
     </section>
   );

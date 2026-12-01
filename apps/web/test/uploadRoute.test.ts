@@ -17,6 +17,7 @@ const auth = {
   recipient: "0xc6f31E6F3012bfEb958Bfd509d08376bF9DEa6Fc",
   envelopeHash: `0x${"cd".repeat(32)}`,
   nonce: 12345n,
+  deadline: 1_900_000_000n,
   signature: "0x0102",
 } as const;
 
@@ -40,7 +41,13 @@ describe("the upload route", () => {
     const res = await handler(tokenRequest());
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ type: "blob.generate-client-token", clientToken: expect.any(String) });
-    expect(simulate).toHaveBeenCalledWith(expect.objectContaining({ functionName: "issue", account: auth.registrar }));
+    expect(simulate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        functionName: "issue",
+        account: auth.registrar,
+        args: [auth.docHash, auth.recipient, "", auth.envelopeHash, auth.nonce, auth.deadline, auth.signature],
+      }),
+    );
   });
 
   it("refuses when the registry refuses, and when the registry can't be reached", async () => {

@@ -22,6 +22,7 @@ export interface UploadAuthorisation {
   recipient: Address;
   envelopeHash: Hex;
   nonce: bigint;
+  deadline: bigint;
   signature: Hex;
 }
 
@@ -30,7 +31,7 @@ export function envelopePathname(docHash: Hex): string {
 }
 
 export function encodeAuthorisation(auth: UploadAuthorisation): string {
-  return JSON.stringify({ ...auth, nonce: auth.nonce.toString() });
+  return JSON.stringify({ ...auth, nonce: auth.nonce.toString(), deadline: auth.deadline.toString() });
 }
 
 export function decodeAuthorisation(payload: string | null): UploadAuthorisation {
@@ -41,18 +42,19 @@ export function decodeAuthorisation(payload: string | null): UploadAuthorisation
   } catch {
     throw refuse();
   }
-  const { registrar, docHash, recipient, envelopeHash, nonce, signature } = raw;
+  const { registrar, docHash, recipient, envelopeHash, nonce, deadline, signature } = raw;
   const isHash = (v: unknown): v is Hex => typeof v === "string" && isHex(v) && v.length === 66;
   if (
     typeof registrar !== "string" || !isAddress(registrar) ||
     typeof recipient !== "string" || !isAddress(recipient) ||
     !isHash(docHash) || !isHash(envelopeHash) ||
     typeof nonce !== "string" || !/^\d{1,78}$/.test(nonce) ||
+    typeof deadline !== "string" || !/^\d{1,20}$/.test(deadline) ||
     typeof signature !== "string" || !isHex(signature)
   ) {
     throw refuse();
   }
-  return { registrar, docHash, recipient, envelopeHash, nonce: BigInt(nonce), signature };
+  return { registrar, docHash, recipient, envelopeHash, nonce: BigInt(nonce), deadline: BigInt(deadline), signature };
 }
 
 /** Uploads a sealed transcript (ciphertext only) and returns its public URL. */
