@@ -3,6 +3,9 @@ import { keccak256, type Address, type Hex } from "viem";
 
 export const APP_VERSION = "testamur-v1";
 
+/** The purpose every Testamur envelope is sealed for; it opens only in Testamur. */
+export const SEAL_PURPOSE = "testamur/v1";
+
 /** The largest transcript PDF the registrar console accepts. */
 export const MAX_PDF_BYTES = 5 * 1024 * 1024;
 
