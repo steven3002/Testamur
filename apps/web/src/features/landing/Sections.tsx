@@ -151,13 +151,13 @@ const ROLES = [
   { icon: BadgeCheck, who: "The accrediting body", text: "Accredit registrars, or withdraw an accreditation.", actions: [{ to: "/accredit", label: "Accredit a registrar" }] },
 ];
 
-/** One entry per role. These need QoreX; the checker above does not. */
+/** One entry per role. Signing needs QoreX; checking, and opening with a key file, do not. */
 export function Roles() {
   return (
     <section aria-labelledby="roles" className="frame mt-20 sm:mt-28">
       <Eyebrow>For each role</Eyebrow>
       <h2 id="roles" className="mt-2 max-w-3xl">
-        Checking needs no account. The rest needs QoreX.
+        Checking and opening need no wallet. Signing needs QoreX.
       </h2>
       <ul className="m-0 mt-8 grid list-none gap-4 p-0 md:grid-cols-3">
         {ROLES.map((role) => (

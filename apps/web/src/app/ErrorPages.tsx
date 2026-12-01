@@ -23,7 +23,7 @@ export function NotFound() {
           </Link>
         </div>
         <div className="mt-8 border-t border-line pt-5">
-          <p className="text-sm font-semibold">Or open a workspace (these need QoreX)</p>
+          <p className="text-sm font-semibold">Or open a workspace</p>
           <ul className="m-0 mt-3 grid list-none gap-x-6 gap-y-1 p-0 sm:grid-cols-2">
             {WORKSPACES.flatMap((group) => group.items).map((item) => (
               <li key={item.to}>
