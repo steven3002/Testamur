@@ -19,6 +19,10 @@ export function Page({ title, intro, children, wide = false }: { title: string; 
 /** What a task page shows when the registry isn't deployed: a way forward, not a dead end. */
 export function RegistryGate({ children }: { children: ReactNode }) {
   if (REGISTRY_ADDRESS) return <>{children}</>;
+  return <RegistryMissing />;
+}
+
+export function RegistryMissing() {
   return (
     <div className="frame-narrow py-12">
       <div className="card">

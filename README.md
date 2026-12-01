@@ -159,12 +159,13 @@ The demo accounts are throwaway testnet accounts, and the demo transcripts are s
   - issuing by accredited registrars only, duplicates and changed envelopes;
   - replayed nonces, revocation by the issuer only (even after a withdrawal), and unknown documents;
   - a fail-closed test: with no precompile, the registry reverts instead of accepting.
-- **Web:** 62 tests, run with `pnpm --filter web test`. They cover:
+- **Web:** 162 tests, run with `pnpm --filter web test`. They cover:
   - the signed texts against the same vectors;
   - every refusal message, and what is said when QoreChain can't be reached;
   - the upload route (what it authorises, what it refuses, and that it fails closed), and the security headers;
   - storage addresses, the bounded download, stale-chain refusal, the paged inbox and how a withdrawn registrar is shown;
-  - opening real sealed files with throwaway keys: a round trip, a changed or substituted sealed file, a PDF that doesn't match, another institution's key file, an envelope from another app, and an old card after a key rotation.
+  - opening real sealed files with throwaway keys: a round trip, a changed or substituted sealed file, a PDF that doesn't match, another institution's key file, an envelope from another app, and an old card after a key rotation;
+  - the interface: every colour pair against WCAG 2.2 AA; each kind of verdict (genuine, revoked, not on record, needs attention, couldn't check, couldn't fetch, can't open) and that a failed read is never shown as genuine or not genuine; the demo files' fingerprints; the steps, the confirmation dialog's focus handling, the crash page and the offline signal; and that a production build leaves out the development-only page showing every state.
 
 ## Known limits
 
@@ -198,6 +199,8 @@ Visual style inspired by designs on Dribbble.
 - **Icons:** [Lucide](https://lucide.dev) (ISC, with MIT for the icons derived from Feather).
 - **The mark** and the verification and envelope drawings are our own.
 - **Wallet:** the Connect button is RainbowKit's, drawn through its custom renderer; the wallet dialogs use its light theme with our accent.
+- **Demo transcripts:** three synthetic PDFs (a genuine one, a revoked one, and the revoked one with one byte changed) ship in `apps/web/public/demo`, labelled as demo data. Each was checked against the registry: the checker always shows what the registry says, never a label.
+- **Development only:** `pnpm dev` also serves `/dev/states`, which shows every state of the interface from fixtures. The production build leaves it out.
 
 ## Roadmap
 
