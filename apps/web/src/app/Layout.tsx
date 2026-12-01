@@ -7,6 +7,7 @@ import { useAccount } from "wagmi";
 const LINKS = [
   { to: "/", label: "Check a transcript" },
   { to: "/issue", label: "Issue" },
+  { to: "/inbox", label: "Inbox" },
   { to: "/card", label: "Card" },
   { to: "/accredit", label: "Accredit" },
   { to: "/revoke", label: "Revoke" },

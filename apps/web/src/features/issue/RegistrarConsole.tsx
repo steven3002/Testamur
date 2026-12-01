@@ -10,11 +10,8 @@ import { COSMOS_CHAIN_ID, REST } from "../../chain/rest.js";
 import { Notice } from "../../ui/Notice.js";
 import { REFUSALS, refusalFor } from "../../ui/refusals.js";
 import { PdfDrop, type DroppedPdf } from "../checker/CheckerPage.js";
-import { MAX_PDF_BYTES, fileHash, issueText, newNonce } from "./issueText.js";
+import { MAX_PDF_BYTES, SEAL_PURPOSE, fileHash, issueText, newNonce } from "./issueText.js";
 import { uploadEnvelope } from "./uploadEnvelope.js";
-
-/** The purpose every Testamur envelope is sealed for; it opens only in Testamur. */
-export const SEAL_PURPOSE = "testamur/v1";
 
 interface Issued {
   docHash: Hex;

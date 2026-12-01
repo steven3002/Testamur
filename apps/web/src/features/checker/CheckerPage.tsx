@@ -65,8 +65,8 @@ export function StatusNotice({ status }: { status: TranscriptStatus }) {
   if (status.state === "revoked") return <Notice tone="bad">{revokedMessage(status.revokedAt!)}</Notice>;
   return (
     <Notice tone="ok">
-      Genuine: issued by <AddressFull address={status.issuer!} />
-      {status.issuerAccredited ? "accredited" : "not accredited"}, on {formatDate(status.issuedAt!)}.
+      Genuine: issued by <AddressFull address={status.issuer!} />, {status.issuerAccredited ? "accredited" : "not accredited"}, on{" "}
+      {formatDate(status.issuedAt!)}.
     </Notice>
   );
 }

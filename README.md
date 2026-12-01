@@ -110,7 +110,7 @@ To deploy your own copy:
 
 - [x] Contract, tests and testnet deployment
 - [x] Key tool and recipient cards
-- [ ] Registrar console, inbox, public checker and revocation
+- [x] Registrar console, inbox, public checker and revocation
 - [ ] Public deployment and demo video
 
 ## License
