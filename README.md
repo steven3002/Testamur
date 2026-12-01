@@ -70,8 +70,8 @@ Requires Node.js 22 and pnpm 11. Testamur uses [Bowline](#built-with), linked by
 
 ```sh
 pnpm install
-pnpm test     # 16 contract tests on Hardhat's simulated network, then 24 web unit tests
-pnpm build    # type-checks the key tool and the contracts' build, and builds the web app into apps/web/dist
+pnpm test     # contract tests on Hardhat's simulated network, then the web unit tests
+pnpm build    # compiles the contracts, type-checks the key tool and builds the web app into apps/web/dist
 pnpm dev      # the web app on http://localhost:5173
 ```
 
@@ -144,7 +144,7 @@ The demo accounts are throwaway testnet accounts, and the demo transcripts are s
 
 `pnpm test` runs both suites.
 
-- **Contracts:** 16 tests, run with `pnpm --filter contracts test`. Bowline's precompile mocks stand in on Hardhat's simulated network. They cover:
+- **Contracts:** 14 tests of our own (plus the template's 2 `Counter` tests), run with `pnpm --filter contracts test`. Bowline's precompile mocks stand in on Hardhat's simulated network. They cover:
   - the shared text vectors, built both in TypeScript and in Solidity;
   - the pinned key of the accrediting body, and a deployment refused without proof of possession;
   - accreditation, and forged or re-keyed accreditations;
