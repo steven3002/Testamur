@@ -59,6 +59,20 @@ pnpm build
 pnpm dev      # the web app on http://localhost:5173
 ```
 
+## Key tool (receiving institutions)
+
+QoreX can't register encryption keys, so each receiving institution runs the key tool once, on its own machine:
+
+```sh
+pnpm --filter keys start register --out ~/testamur-keys --index 0 --address <the qor1 address QoreX shows>
+pnpm --filter keys start status <qor1… or 0x…>
+```
+
+- `register` reads the mnemonic from a hidden prompt and keeps it in memory only. It registers the account's ML-DSA-87 key if it has none, then its ML-KEM-1024 encryption key. It signs a recipient card, and writes `card.json` and `<address>.sealkey.json` to `--out`. If the mnemonic gives a different address from `--address`, it stops.
+- The account needs a little testnet QOR for the two registration transactions.
+- Then open the app's **Card** page with the same account in QoreX, and publish `card.json`. Registrars can seal to you from then on.
+- `status` shows the account's registered encryption key and its published card.
+
 ## Testnet deployment
 
 `TranscriptRegistry` is deployed on QoreChain testnet (`qorechain-diana`, EVM chain id 9800):
@@ -95,7 +109,7 @@ To deploy your own copy:
 ## Roadmap
 
 - [x] Contract, tests and testnet deployment
-- [ ] Key tool and recipient cards
+- [x] Key tool and recipient cards
 - [ ] Registrar console, inbox, public checker and revocation
 - [ ] Public deployment and demo video
 

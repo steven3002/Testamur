@@ -13,3 +13,4 @@ typechain-types/
 .DS_Store
 Thumbs.db
 !apps/contracts/ignition/deployments/*/artifacts/
+*.sealkey.json

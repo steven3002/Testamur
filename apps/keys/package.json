@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "bowline": "link:../../../../pq-kit"
+    "@cosmjs/stargate": "0.39.0",
+    "bowline": "link:../../../../pq-kit",
+    "viem": "~2.53.1"
   },
   "devDependencies": {
     "@types/node": "^22.7.5",
