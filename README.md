@@ -59,6 +59,31 @@ pnpm build
 pnpm dev      # the web app on http://localhost:5173
 ```
 
+## Testnet deployment
+
+`TranscriptRegistry` is deployed on QoreChain testnet (`qorechain-diana`, EVM chain id 9800):
+
+| | |
+|---|---|
+| Registry | `0x434B77BcadbC025b229259F41d42a01958191178` |
+| Deployed in block | 11064955 (transaction `0x4edf27344df09c0b57b9efc4721e48d5d3784477fbc4cd99d5a42fb3f999798d`) |
+| Accrediting body | `0x12dc9674212Db86EB4A3Ee9d6fF06d9Da914eF9b`; its ML-DSA-87 key is pinned at deployment |
+
+The Ignition record is in `apps/contracts/ignition/deployments/chain-9800/`. `pnpm --filter contracts export:abi` writes the address, deployment block and ABI the web app uses to `apps/web/src/chain/generated/contracts.ts`.
+
+To deploy your own copy:
+
+1. Put a funded testnet account in `apps/contracts/.env` (see `.env.example`).
+2. Write the accrediting body's address to a parameters file, for example `ignition/my-body.json` containing `{"Transcripts":{"body":"0x…"}}`. The body's account must already have a registered ML-DSA-87 key with proof of possession, or the deployment is refused.
+3. From `apps/contracts`:
+
+   ```sh
+   pnpm window register   # once per account
+   pnpm window open
+   npx hardhat ignition deploy ignition/modules/Transcripts.ts --network qorechainTestnet \
+     --parameters ignition/my-body.json --deployment-id my-testamur
+   ```
+
 ## Built with
 
 - QoreChain testnet, the QoreX wallet, the on-chain ML-KEM key registry, and the `pqcVerify` and `pqcKeyStatus` precompiles
@@ -69,7 +94,7 @@ pnpm dev      # the web app on http://localhost:5173
 
 ## Roadmap
 
-- [ ] Contract, tests and testnet deployment
+- [x] Contract, tests and testnet deployment
 - [ ] Key tool and recipient cards
 - [ ] Registrar console, inbox, public checker and revocation
 - [ ] Public deployment and demo video

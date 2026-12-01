@@ -1,7 +1,7 @@
 // Written by apps/contracts/scripts/exportAbi.ts. Do not edit by hand.
 export const REGISTRY_CHAIN_ID = 9800 as const;
-export const REGISTRY_ADDRESS: `0x${string}` | undefined = undefined;
-export const REGISTRY_DEPLOY_BLOCK = 0n;
+export const REGISTRY_ADDRESS: `0x${string}` | undefined = "0x434B77BcadbC025b229259F41d42a01958191178";
+export const REGISTRY_DEPLOY_BLOCK = 11064955n;
 export const REGISTRY_ABI = [
   {
     "inputs": [
