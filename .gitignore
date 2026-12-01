@@ -12,3 +12,4 @@ typechain-types/
 *.log
 .DS_Store
 Thumbs.db
+!apps/contracts/ignition/deployments/*/artifacts/
