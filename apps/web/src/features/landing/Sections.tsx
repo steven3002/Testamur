@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 
 import { REGISTRY_ADDRESS } from "../../chain/generated/contracts.js";
 import { CopyButton } from "../../ui/CopyButton.js";
+import { EnvelopeCard } from "../../ui/EnvelopeCard.js";
+import { TrustDiagram } from "../../ui/TrustDiagram.js";
 
 export const REPOSITORY = "https://github.com/steven3002/Testamur";
 export const EXPLORER = "https://explore.qore.network";
@@ -104,9 +106,9 @@ export function HowItWorks() {
       <h2 id="how" className="mt-2 max-w-3xl">
         From accreditation to a check anyone can run
       </h2>
-      <ol className="m-0 mt-8 grid list-none gap-4 p-0 md:grid-cols-2 lg:grid-cols-3">
+      <ol className="m-0 mt-8 grid list-none gap-4 p-0 md:grid-cols-2 lg:grid-cols-6">
         {STEPS.map((step, i) => (
-          <li key={step.title} className={`card flex flex-col ${i === 2 ? "lg:col-span-1" : ""}`}>
+          <li key={step.title} className={`card flex flex-col ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"}`}>
             <div className="flex items-center gap-3">
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-lavender text-violet-dark">
                 <step.icon className="h-5 w-5" aria-hidden="true" />
@@ -122,6 +124,16 @@ export function HowItWorks() {
           </li>
         ))}
       </ol>
+      <div className="mt-12 grid gap-8 lg:grid-cols-2">
+        <div>
+          <h3 className="mb-3 !text-2xl">Who can read a transcript</h3>
+          <EnvelopeCard status="recorded" explain heading="A sealed transcript" />
+        </div>
+        <div>
+          <h3 className="mb-3 !text-2xl">How trust works</h3>
+          <TrustDiagram />
+        </div>
+      </div>
     </section>
   );
 }

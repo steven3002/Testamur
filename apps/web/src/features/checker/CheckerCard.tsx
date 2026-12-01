@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePublicClient } from "wagmi";
 
 import { REGISTRY_ADDRESS } from "../../chain/generated/contracts.js";
+import { LABEL_NOTE, demoLabel } from "../../chain/demoLabels.js";
 import { AddressFull } from "../../ui/AddressFull.js";
 import { CopyButton } from "../../ui/CopyButton.js";
 import { FilePicker, acceptPdf } from "../../ui/FilePicker.js";
@@ -11,7 +12,7 @@ import { formatSize, hashInFours } from "../../ui/format.js";
 import { MESSAGES } from "../../ui/messages.js";
 import { formatDate, refusalFor } from "../../ui/refusals.js";
 import { DemoDataChip } from "../../ui/TestnetChip.js";
-import { VerdictBanner } from "../../ui/VerdictBanner.js";
+import { StepList, VerificationPath } from "../../ui/VerificationPath.js";
 import { DEMOS, type DemoFile } from "../landing/demoFiles.js";
 import { buildVerdict, waitingSteps, type CheckStage } from "./checkModel.js";
 import { readStatus, type DroppedPdf, type TranscriptStatus } from "./CheckerPage.js";
@@ -159,9 +160,9 @@ export function CheckerCard({ intro, resultId = "result" }: { intro: ReactNode; 
       <div ref={result} id={resultId} className="scroll-mt-28">
         {verdict && (
           <div className="mt-6">
-            <VerdictBanner verdict={verdict}>
+            <VerificationPath verdict={verdict}>
               {verdict.kind !== "checking" && (
-                <div className="mt-5 flex flex-wrap gap-2">
+                <div className="mt-6 flex flex-wrap gap-2">
                   {verdict.kind === "couldnt-check" && checked && (
                     <button type="button" onClick={() => void check(checked.pdf)} className="btn btn-primary btn-sm">
                       <RotateCcw className="h-4 w-4" aria-hidden="true" />
@@ -173,19 +174,15 @@ export function CheckerCard({ intro, resultId = "result" }: { intro: ReactNode; 
                   </button>
                 </div>
               )}
-            </VerdictBanner>
+            </VerificationPath>
             {checked && <TechnicalDetails pdf={checked.pdf} status={checked.stage.stage === "done" ? checked.stage.status : undefined} />}
           </div>
         )}
         {!verdict && (
-          <ol aria-label="What will be checked" className="m-0 mt-6 grid list-none gap-2 p-0 text-sm text-muted sm:grid-cols-2 lg:grid-cols-4">
-            {waitingSteps().map((step, i) => (
-              <li key={step.id} className="rounded-2xl border border-line bg-sheet px-4 py-3">
-                <span className="font-semibold text-idle">{i + 1}. </span>
-                {step.title}
-              </li>
-            ))}
-          </ol>
+          <div className="mt-6 rounded-3xl border border-line bg-sheet p-5 sm:p-7">
+            <p className="mb-4 text-sm font-semibold text-muted">What gets checked, in order</p>
+            <StepList steps={waitingSteps()} label="What will be checked" muted />
+          </div>
         )}
       </div>
     </section>
@@ -215,6 +212,11 @@ function TechnicalDetails({ pdf, status }: { pdf: DroppedPdf; status?: Transcrip
             <dt className="font-semibold">Issuer</dt>
             <dd className="mt-1 text-muted">
               <AddressFull address={status.issuer} />
+              {demoLabel(status.issuer) && (
+                <span className="mt-1 block">
+                  {demoLabel(status.issuer)} <span className="text-xs">({LABEL_NOTE})</span>
+                </span>
+              )}
             </dd>
           </div>
         )}
