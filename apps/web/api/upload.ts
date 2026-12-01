@@ -6,6 +6,9 @@ import { REGISTRY_ABI, REGISTRY_ADDRESS } from "../src/chain/generated/contracts
 import { MAX_ENVELOPE_BYTES, decodeAuthorisation, envelopePathname, type UploadAuthorisation } from "../src/features/issue/uploadEnvelope.js";
 import { refusalFor } from "../src/ui/refusals.js";
 
+/** An approval is under 1 KB; anything much larger is not one. */
+const MAX_REQUEST_BYTES = 32 * 1024;
+
 const client = createPublicClient({ chain: qorechainTestnet, transport: http() });
 
 /**
@@ -27,8 +30,12 @@ async function authorise(auth: UploadAuthorisation): Promise<void> {
 /** Issues client-upload tokens for the public sealed-file store (Vercel Blob). */
 export default async function handler(request: Request): Promise<Response> {
   if (request.method !== "POST") return Response.json({ error: "Use POST." }, { status: 405 });
+  const refuse = (error: string, status: number) => Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
   try {
-    const body = (await request.json()) as HandleUploadBody;
+    if (Number(request.headers.get("content-length") ?? 0) > MAX_REQUEST_BYTES) return refuse("The request is too large.", 413);
+    const raw = await request.text();
+    if (raw.length > MAX_REQUEST_BYTES) return refuse("The request is too large.", 413);
+    const body = JSON.parse(raw) as HandleUploadBody;
     const result = await handleUpload({
       body,
       request,
@@ -43,8 +50,8 @@ export default async function handler(request: Request): Promise<Response> {
         };
       },
     });
-    return Response.json(result);
+    return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    return Response.json({ error: refusalFor(error) }, { status: 400 });
+    return refuse(refusalFor(error).slice(0, 300), 400);
   }
 }

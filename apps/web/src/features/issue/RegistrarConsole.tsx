@@ -98,7 +98,11 @@ export function RegistrarConsole() {
       </p>
       <label htmlFor="recipient">Receiving institution's address</label>
       <input id="recipient" type="text" value={recipientInput} onChange={(e) => setRecipientInput(e.target.value)} placeholder="0x… or qor1…" />
-      <PdfDrop onFile={setPdf} label="Drop the transcript PDF here (up to 5 MB), or choose one" />
+      <PdfDrop
+        onFile={(dropped) => (setPdf(dropped), setError(undefined))}
+        onError={(message) => (setPdf(undefined), setError(message))}
+        label="Drop the transcript PDF here (up to 5 MB), or choose one"
+      />
       {pdf && (
         <p className="hint">
           {pdf.name}: {pdf.bytes.length.toLocaleString("en-GB")} bytes, fingerprint <code>{pdf.docHash}</code>
