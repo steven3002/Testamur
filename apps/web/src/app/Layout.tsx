@@ -147,7 +147,7 @@ function Header() {
   useEffect(() => setMenu(false), [pathname]);
 
   return (
-    <header className="sticky top-0 z-40 bg-paper/95 pb-2 pt-3 backdrop-blur">
+    <header className="sticky top-0 z-40 bg-paper pb-2 pt-3">
       <div className="frame">
         <div className="flex items-center justify-between gap-3 rounded-full border border-line bg-sheet py-2 pl-4 pr-2 shadow-float sm:pl-5">
           <Link to="/" aria-label="Testamur, home" className="no-underline">

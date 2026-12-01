@@ -3,7 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import { AccreditPage } from "../features/accredit/AccreditPage.js";
 import { PublishCard } from "../features/cards/PublishCard.js";
-import { CheckerPage } from "../features/checker/CheckerPage.js";
+import { LandingPage } from "../features/landing/LandingPage.js";
 import { InboxPage } from "../features/inbox/InboxPage.js";
 import { RegistrarConsole } from "../features/issue/RegistrarConsole.js";
 import { RevokePage } from "../features/revoke/RevokePage.js";
@@ -20,7 +20,7 @@ export function App() {
     <BrowserRouter>
       <Layout>
         <Routes>
-          <Route path="/" element={<Narrow><CheckerPage /></Narrow>} />
+          <Route path="/" element={<LandingPage />} />
           <Route path="/issue" element={<Narrow><RegistrarConsole /></Narrow>} />
           <Route path="/inbox" element={<Narrow><InboxPage /></Narrow>} />
           <Route path="/card" element={<Narrow><PublishCard /></Narrow>} />

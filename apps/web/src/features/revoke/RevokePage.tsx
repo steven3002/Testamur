@@ -9,7 +9,8 @@ import { REGISTRY_ABI, REGISTRY_ADDRESS } from "../../chain/generated/contracts.
 import { COSMOS_CHAIN_ID } from "../../chain/rest.js";
 import { Notice } from "../../ui/Notice.js";
 import { refusalFor } from "../../ui/refusals.js";
-import { PdfDrop, readStatus, StatusNotice, type DroppedPdf, type TranscriptStatus } from "../checker/CheckerPage.js";
+import { readStatus, StatusNotice, type DroppedPdf, type TranscriptStatus } from "../checker/CheckerPage.js";
+import { FilePicker } from "../../ui/FilePicker.js";
 import { newNonce, revokeText } from "../issue/issueText.js";
 
 export function RevokePage() {
@@ -63,7 +64,7 @@ export function RevokePage() {
     <section>
       <h1>Revoke a transcript</h1>
       <p className="hint">Only the registrar who issued a transcript can revoke it, with a post-quantum signature. Checks then show it as revoked.</p>
-      <PdfDrop onFile={load} onError={(message) => (setPdf(undefined), setStatus(undefined), setError(message))} label="Drop the transcript PDF you issued" />
+      <FilePicker onPdf={load} onRefused={(message) => (setPdf(undefined), setStatus(undefined), setError(message))} label="Choose the transcript PDF you issued" />
       {status && <StatusNotice status={status} />}
       {status?.state === "genuine" && address && !isIssuer && (
         <Notice tone="warn">The connected account didn't issue this transcript, so the registry will refuse to revoke it.</Notice>
