@@ -14,3 +14,6 @@ typechain-types/
 Thumbs.db
 !apps/contracts/ignition/deployments/*/artifacts/
 *.sealkey.json
+
+# Server bundle written by the web build (apps/web/scripts/bundleServer.mjs).
+apps/web/server-dist/

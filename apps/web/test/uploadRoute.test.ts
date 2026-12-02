@@ -9,7 +9,7 @@ vi.mock("viem", async (importOriginal) => ({
   createPublicClient: () => ({ simulateContract: simulate }),
 }));
 
-const { default: handler } = await import("../api/upload.js");
+const { default: handler } = await import("../server/upload.js");
 
 const auth = {
   registrar: "0x228bFAE0323574366FAa65bbD4BC7f860B3488E8",
